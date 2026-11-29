@@ -69,7 +69,7 @@ test('uses only model output quoted from the booking notes', () => {
   const content = JSON.stringify({ migration: 'migrate old records', integration: 'connect our instrument export' });
   assert.deepEqual(readHandoff({ statusCode: 200, body: { choices: [{ message: { content } }] } }, booking.notes), {
     status: 'extracted',
-    summary: 'Integration: connect our instrument export\nMigration: migrate old records',
+    summary: '• migrate old records\n• connect our instrument export',
   });
   const fabricated = JSON.stringify({ migration: 'delete all records' });
   assert.equal(readHandoff({ statusCode: 200, body: { choices: [{ message: { content: fabricated } }] } }, booking.notes).status, 'review');

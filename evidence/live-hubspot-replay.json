@@ -1,0 +1,27 @@
+{
+  "mode": "n8n and HubSpot developer test account",
+  "startedAt": "2026-11-29T07:52:38.469Z",
+  "checks": [
+    "The credential belongs to the expected HubSpot developer test account.",
+    "Unauthenticated and invalid requests leave CRM unchanged.",
+    "The forced failure leaves one contact and no deal.",
+    "HubSpot native routing created one linked demo prep task.",
+    "The model extracts migration context that matches the booking notes.",
+    "Two concurrent replays reuse the original contact, deal, and association.",
+    "A booking ID submitted with another email returns 409 before a CRM write.",
+    "After Closed Won, the same native onboarding and prep task IDs survive replay.",
+    "Replay preserves Closed Won.",
+    "Other lab types reach the manual-review route.",
+    "Bioanalytical CRO bookings reach the CRO route.",
+    "The form proxy submits through n8n and returns the stored deal ID."
+  ],
+  "status": "passed",
+  "n8nVersion": "2.49.8",
+  "model": "Local Qwen2.5 1.5B Instruct",
+  "nativeWorkflowChecks": [
+    "Diagnostics demo prep",
+    "CRO demo prep",
+    "Review demo booking",
+    "Customer success handoff"
+  ]
+}

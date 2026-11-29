@@ -87,6 +87,9 @@ const server = createServer(async (request, response) => {
     const identifier = encoded && decodeURIComponent(encoded);
     const view = record => isDeal ? dealView(record) : record;
     if (method === 'GET' && identifier) {
+      if (searchParams.has('idProperty') && searchParams.get('idProperty') !== uniqueProperty) {
+        return send(response, 404, {message: 'Record identifier property not found'});
+      }
       const record = searchParams.get('idProperty') === uniqueProperty
         ? [...records.values()].find(item => item.properties[uniqueProperty] === identifier)
         : records.get(identifier);

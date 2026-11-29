@@ -70,12 +70,13 @@ function book(body, extra = {}, authorized = true) {
 }
 
 function record(kind, id, idProperty) {
-  const query = new URLSearchParams({idProperty});
+  const query = new URLSearchParams();
+  if (idProperty) query.set('idProperty', idProperty);
   if (kind === 'deals') {
     query.set('properties', properties);
     query.set('associations', 'contacts');
   }
-  return crm(`/crm/v3/objects/${kind}/${encodeURIComponent(id)}?${query}`);
+  return crm(`/crm/v3/objects/${kind}/${encodeURIComponent(id)}${query.size ? `?${query}` : ''}`);
 }
 
 async function until(check, message, timeoutMs = 25_000) {
@@ -107,9 +108,17 @@ async function tasks(dealId) {
   const records = await Promise.all(ids.data.results.map(async ({toObjectId}) => {
     const task = await crm(`/crm/v3/objects/tasks/${toObjectId}?properties=hs_task_subject`);
     assert.equal(task.status, 200, 'HubSpot task records must be readable.');
-    return task.data.properties.hs_task_subject;
+    return {id: String(toObjectId), title: task.data.properties.hs_task_subject};
   }));
   return records;
+}
+
+async function waitForTask(dealId, title) {
+  return until(async () => {
+    const matches = (await tasks(dealId)).filter(task => task.title === title);
+    assert.ok(matches.length <= 1, `HubSpot created more than one ${title} task.`);
+    return matches[0];
+  }, `The native HubSpot workflow did not create a linked ${title} task.`, 120_000);
 }
 
 async function run() {
@@ -148,8 +157,8 @@ async function run() {
   assert.equal(String(created.data.contactId), String(brokenContact.data.id));
   const {contactId, dealId} = created.data;
   if (live) {
-    await until(async () => (await tasks(dealId)).filter(subject => /demo prep/i.test(subject)).length === 1,
-      'The native HubSpot workflow did not produce one demo prep task.', 120_000);
+    const prep = await waitForTask(dealId, 'Diagnostics demo prep');
+    proof.records = {diagnostics: {bookingId: booking.bookingId, contactId, dealId, prepTaskId: prep.id}};
     note('HubSpot native routing created one linked demo prep task.');
   }
 
@@ -163,10 +172,11 @@ async function run() {
   assert.equal(linked.status, 200);
   assert.deepEqual(linked.data.associations.contacts.results.map(item => String(item.id)), [String(contactId)]);
   assert.equal(linked.data.properties.scispot_intake_status, 'ready');
-  if (!live) {
+  if (!live || process.env.SCISPOT_MODEL_URL) {
     assert.equal(linked.data.properties.scispot_context_status, 'extracted');
     assert.match(linked.data.properties.scispot_handoff_summary, /migrate historical records/);
-    if (liveModel) note('The local model extracts migration context that matches the booking notes.');
+    if (live || liveModel) note('The model extracts migration context that matches the booking notes.');
+    if (live) proof.records.diagnostics.handoffContext = linked.data.properties.scispot_handoff_summary;
   }
   note('Two concurrent replays reuse the original contact, deal, and association.');
 
@@ -181,17 +191,16 @@ async function run() {
   });
   assert.equal(move.status, 200, JSON.stringify(move.data));
   if (live) {
-    await until(async () => (await tasks(dealId)).filter(subject => /customer success handoff|onboarding/i.test(subject)).length === 1,
-      'The native HubSpot workflow did not create one linked onboarding task.', 120_000);
+    const handoff = await waitForTask(dealId, 'Customer success handoff');
+    proof.records.diagnostics.handoffTaskId = handoff.id;
   }
   success(await book(booking), 'replayed', 'diagnostics');
   const closed = await record('deals', booking.bookingId, 'scispot_booking_id');
   assert.equal(closed.data.properties.dealstage, wonStage);
   if (live) {
-    const subjects = await tasks(dealId);
-    assert.equal(subjects.filter(subject => /demo prep/i.test(subject)).length, 1);
-    assert.equal(subjects.filter(subject => /customer success handoff|onboarding/i.test(subject)).length, 1);
-    note('After Closed Won, one native onboarding task and one native prep task survive replay.');
+    const {prepTaskId, handoffTaskId} = proof.records.diagnostics;
+    assert.deepEqual((await tasks(dealId)).map(task => task.id).sort(), [prepTaskId, handoffTaskId].sort());
+    note('After Closed Won, the same native onboarding and prep task IDs survive replay.');
   }
   note('Replay preserves Closed Won.');
 
@@ -234,9 +243,13 @@ async function run() {
     notes: 'Unverified context sentinel.',
   });
   success(manual, 'ready', 'review');
-  const manualDeal = await record('deals', String(manual.data.dealId), 'id');
+  const manualDeal = await record('deals', String(manual.data.dealId));
   assert.equal(manualDeal.status, 200);
   if (!live && !liveModel) assert.equal(manualDeal.data.properties.scispot_context_status, 'review');
+  if (live) {
+    const review = await waitForTask(manual.data.dealId, 'Review demo booking');
+    proof.records.review = {...manual.data, reviewTaskId: review.id};
+  }
   note('Other lab types reach the manual-review route.');
 
   const cro = await book({
@@ -246,6 +259,10 @@ async function run() {
     labType: 'Bioanalytical CRO labs',
   });
   success(cro, 'ready', 'cro');
+  if (live) {
+    const prep = await waitForTask(cro.data.dealId, 'CRO demo prep');
+    proof.records.cro = {...cro.data, prepTaskId: prep.id};
+  }
   note('Bioanalytical CRO bookings reach the CRO route.');
 
   const form = process.env.SCISPOT_FORM_ORIGIN;

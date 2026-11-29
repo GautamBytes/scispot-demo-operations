@@ -10,7 +10,7 @@ Use Node.js 24 and n8n 2.49.8. The rehearsal starts n8n and the provider fixture
 npm exec --yes --package=n8n@2.49.8 -- sh scripts/rehearse-local.sh
 ```
 
-The script runs the real n8n webhook and error workflow. A local fixture stands in for the HubSpot, Slack, and model APIs. Read the result in `.local/proof-local.json`. The [recorded rehearsal](evidence/local-rehearsal.json) uses the published n8n workflows and the local provider fixture. The [local model rehearsal](evidence/local-model-rehearsal.json) also runs Qwen locally and checks the extracted text against the booking notes. Native HubSpot enrollment, Slack delivery, and the final recording need their corresponding live checks.
+The script runs the real n8n webhook and error workflow. A local fixture stands in for the HubSpot, Slack, and model APIs. Read the result in `.local/proof-local.json`. The [recorded rehearsal](evidence/local-rehearsal.json) uses the published n8n workflows and the local provider fixture. The [local model rehearsal](evidence/local-model-rehearsal.json) also runs Qwen locally and checks the extracted text against the booking notes. The [live HubSpot replay](evidence/live-hubspot-replay.json) checks the same contacts, deals, and native task IDs after replay. The [live deadline check](evidence/live-prep-deadline.json) covers overdue, completed, and closed bookings. HubSpot delivered an in-app overdue notification. The Slack webhook was exercised against a loopback fixture.
 
 Run `npm test` for the booking, form proxy, and CRM provisioning checks. To repeat the local model run, start llama.cpp with the Qwen GGUF and use the same alias in the rehearsal.
 
@@ -27,7 +27,7 @@ SCISPOT_REHEARSAL_MODEL_URL=http://127.0.0.1:11439/v1/chat/completions \
 ## Run against a HubSpot developer test account
 
 1. Copy `.env.example` to `.env` with permissions `600`. Set a long random `SCISPOT_WEBHOOK_TOKEN`.
-2. Follow the [HubSpot setup](docs/hubspot.md) to verify the test portal, provision the pipeline and properties, and publish the two native workflows. Create the active review segment and dashboard in the same portal.
+2. Follow the [HubSpot setup](docs/hubspot.md) to verify the test portal, provision the pipeline and properties, and publish the native routing, handoff, and prep deadline workflows. Create the active review segment and dashboard in the same portal.
 3. To receive failure alerts in Slack, set `SCISPOT_SLACK_WEBHOOK_URL` to the app webhook for a private test channel. For live context extraction, set `SCISPOT_MODEL_URL` to an OpenAI-compatible chat-completions endpoint and supply its model name and token. You can use a local server with the [Qwen 1.5B model](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF). For example, llama.cpp can serve the model at `http://127.0.0.1:11439/v1/chat/completions`. Use its model alias as `SCISPOT_MODEL_NAME`. The extraction step takes only the synthetic booking notes.
 4. From a shell with `n8n` 2.49.8 on `PATH`, run the following. Keep the n8n process running for the remaining steps.
 
@@ -52,14 +52,14 @@ SCISPOT_REHEARSAL_MODEL_URL=http://127.0.0.1:11439/v1/chat/completions \
    node --env-file=.env scripts/verify-replay.mjs hubspot
    ```
 
-Read the [demo walkthrough](docs/demo.md) for the recording sequence. Keep credentials in the ignored `.env` file, use only synthetic records, and keep the n8n editor and webhook on loopback.
+Run `node --env-file=.env scripts/verify-deadline.mjs` to exercise the published two-minute deadline with three new synthetic bookings. Read the [demo walkthrough](docs/demo.md) for the recording sequence. Keep credentials in the ignored `.env` file, use only synthetic records, and keep the n8n editor and webhook on loopback.
 
 ## How it works
 
 - The **web form** reuses a booking ID when a visitor retries the same payload. Its server adds the local webhook token.
 - The **n8n intake workflow** authenticates and validates the request. An existing contact keeps its CRM-edited fields. A unique booking ID identifies the deal. The workflow verifies the email bound to that ID, repairs any missing contact association, and sets the deal to Ready only after the association exists. A ready deal returns its existing IDs on replay. This preserves later pipeline changes.
-- The **native HubSpot workflows** enroll ready deals for sales routing and closed-won deals for the handoff. Re-enrollment is off. The CRM owns tasks, stage changes, the review segment, and reporting.
-- The **n8n error workflow** sends the run reference and the failed node to the configured test Slack channel. A missing model or invalid model output marks the context for review and preserves the original notes.
+- The **native HubSpot workflows** route ready deals, open handoffs on Closed won, and notify the sandbox owner when prep is overdue. Re-enrollment is off. The deadline follows the deal's prep status and stops when the deal closes. The CRM owns tasks, stage changes, the review segment, and reporting.
+- The **n8n error workflow** sends the run reference and the failed node to the configured test Slack channel. The model can supply exact excerpts from the booking notes. The workflow stores the excerpts in the same order as the notes and keeps the original text on the deal. A missing model or invalid output marks the context for review.
 
 ## Recover a failed booking
 

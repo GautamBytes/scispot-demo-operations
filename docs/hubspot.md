@@ -1,6 +1,6 @@
 # Set up the HubSpot developer test account
 
-Use an isolated **Developer Test Account** and synthetic records throughout this guide. The booking form calls n8n. n8n creates the contact and deal, links them, and sets **Demo intake status** to **Ready**. HubSpot then routes the booking and owns the two task lifecycles. Scispot's public booking page informed the test inputs. The queues and deadlines are proposed for this demo.
+Use an isolated **Developer Test Account** and synthetic records throughout this guide. The booking form calls n8n. n8n creates the contact and deal, links them, and sets **Demo intake status** to **Ready**. HubSpot then routes the booking, tracks the prep deadline, and opens the handoff. Scispot's public booking page informed the test inputs. The queues and deadlines are proposed for this demo.
 
 ## Connect the test account
 
@@ -18,7 +18,7 @@ Use an isolated **Developer Test Account** and synthetic records throughout this
 
 ## Create four task queues
 
-Open **CRM > Tasks > Actions > Manage queues**. Create these queues in the test account. Local queues work for a single test user. If the test account has designated sales and customer-success users, give each user access to the relevant queues. [Task queues](https://knowledge.hubspot.com/tasks/use-task-queues)
+Open **CRM > Tasks > Actions > Manage queues**. Create these queues in the test account. Choose Shared and select the sandbox owner when you have one test user. The native Create task action requires a shared queue. [Task queues](https://knowledge.hubspot.com/tasks/use-task-queues)
 
 - CRO demo prep
 - Diagnostics demo prep
@@ -37,33 +37,39 @@ Open **CRM > Tasks > Actions > Manage queues**. Create these queues in the test 
    | Clinical diagnostics | Diagnostics demo prep | Diagnostics demo prep |
    | Manual review or missing route | Review demo booking | Demo manual review |
 
-4. For each task, assign the test user or designated team member. Verify that the task is associated with the enrolled deal. Use the data panel to add **Demo booking ID**, **Demo appointment time**, and **Demo booking notes** to the task description.
-5. For the two prep paths, add an **Edit record** action above **Create task**. Set **Demo prep status** to **Pending**. After **Create task**, add a **Delay > Until an event occurs**. Select the prior task action under **Action outputs**, select the associated task's completion event, set a two-minute test limit, and add the event-met branch.
-6. On the event-met branch, use **Edit record** to set **Demo prep status** to **Complete**. On timeout, branch on whether **Deal stage** is still **Demo booked** or **Qualified**. For either of these open stages, set **Demo prep status** to **Overdue** and notify the test user with **Send in-app notification**. Include the deal name and booking ID. The two-minute interval is for the work sample. An operator can change it to the agreed response window.
-7. Review and turn on the workflow. Select **No, only enroll records which meet the trigger criteria after turning the workflow on**. Run the demo on a fresh booking. [Create a workflow](https://knowledge.hubspot.com/workflows/create-workflows) · [Use branches](https://knowledge.hubspot.com/workflows/use-if-then-branches-in-workflows) · [Delay until an event occurs](https://knowledge.hubspot.com/workflows/use-delays)
+4. Assign each task to the test user or designated team member. Verify that the task is associated with the enrolled deal. Use the notes field to tell the assignee where to find the appointment and booking notes on the deal.
+5. Review and turn on the workflow. Select **No, only enroll records which meet the trigger criteria after turning the workflow on**. [Create a workflow](https://knowledge.hubspot.com/workflows/create-workflows) · [Use branches](https://knowledge.hubspot.com/workflows/use-if-then-branches-in-workflows)
 
 ## Publish the customer-success workflow
 
 1. Create another **Deal** workflow called **Demo Operations | Start handoff**.
-2. Require **Pipeline** is **Demo Operations** AND **Demo intake status** is **Ready** AND **Deal stage** is **Closed won**. Keep re-enrollment off.
+2. Require **Demo intake status** is **Ready** and **Deal stage** is **Closed won (Demo Operations)**. Keep re-enrollment off.
 3. Add **Create task**. Set the title to **Customer success handoff**, add it to the **Customer success handoff** queue, and assign the customer-success test user or your own test user. Verify the task is associated with the enrolled deal.
-4. In the task description, insert **Demo booking ID**, **Demo lab type**, **Demo handoff summary**, and **Demo context status** from the deal. Ask the assignee to check **Demo booking notes** when **Demo context status** is **Needs review**.
+4. In the task description, tell the assignee to open the associated deal and review **Demo handoff summary**. Ask them to check **Demo booking notes** when **Demo context status** is **Needs review**.
 5. Use **Edit record** to set **Demo handoff status** to **Open** after task creation. When the owner finishes the onboarding task, they mark the task complete and set **Demo handoff status** to **Complete** on the deal.
 6. Review and turn on the workflow for future matches. After a successful demonstration, look for one task in the deal activity timeline and its creation in the workflow action log. [Workflow actions](https://knowledge.hubspot.com/workflows/choose-your-workflow-actions) · [Test and troubleshoot workflow enrollment](https://knowledge.hubspot.com/workflows/test-your-workflow)
+
+## Publish the prep deadline workflow
+
+1. Create a **Deal** workflow named **Demo Operations | Check prep deadline**. Require the **Demo Operations** pipeline, **Ready** intake, and a **Bioanalytical CRO** or **Clinical diagnostics** route. Keep re-enrollment off.
+2. Use **Edit record** to set **Demo prep status** to **Pending**.
+3. Add **Delay > Event occurs** on **Deal in this workflow**. Choose **Property value changed** for **Demo prep status**, with new value **Complete**. Set a two-minute test limit and add the event outcome branch.
+4. On the unmet branch, set **Demo prep status** to **Overdue** and add a **Send in-app notification** action for the sandbox owner.
+5. In workflow review, set the **Unenroll if** filter to **Closed won** or **Closed lost** in **Demo Operations**. Publish for future deals. When sales finishes prep, they complete the task and set the deal's prep status to **Complete**. Run the three deadline scenarios with `node --env-file=.env scripts/verify-deadline.mjs`. [Delay until an event occurs](https://knowledge.hubspot.com/workflows/delay-workflow-until-an-event-happens)
 
 ## Add the active segment and dashboard
 
 1. Open **CRM > Segments**. Create an active **Deals** segment named **Demo bookings for review**. Require **Pipeline** is **Demo Operations**, **Demo intake status** is **Ready**, and **Demo route** is **Manual review**. [Create a segment](https://knowledge.hubspot.com/segments/create-active-or-static-lists)
 2. Under **Reporting > Dashboards**, create a blank private dashboard named **Demo Operations**.
-3. Under **Reporting > Reports**, create reports with the custom report builder and choose **Deals** as the data source. Use **Count of deals** and add **Pipeline** is **Demo Operations** AND **Demo intake status** is **Ready** as filters in each report. Save all three reports to the dashboard.
+3. Under **Reporting > Reports**, select the single-object report builder and choose **Deals**. Use **Demo booking source** as the bar-chart dimension and **(Count) Deals** as the measure. Add **Pipeline** is **Demo Operations** and **Demo intake status** is **Ready** as filters in each report. Save all three reports to the dashboard.
 
    | Report | Display | Additional fields or filters |
    | --- | --- | --- |
    | Bookings by source | Bar | Group by **Demo booking source** |
-   | Overdue demo prep | KPI | **Demo prep status** is **Overdue** |
-   | Open handoffs | KPI | **Demo handoff status** is **Open** |
+   | Overdue demo prep | Bar | **Demo prep status** is **Overdue** |
+   | Open customer-success handoffs | Bar | **Demo handoff status** is **Open** |
 
-4. Compare the displayed counts with the test deals. Check the date range and refresh the reports if the newest records are missing. [Custom report builder](https://knowledge.hubspot.com/reports/create-reports-with-the-custom-report-builder) · [Manage dashboards](https://knowledge.hubspot.com/dashboards/manage-your-dashboards)
+4. Compare the displayed counts with the test deals. Check the date range and refresh the reports if the newest records are missing. [Single-object report builder](https://knowledge.hubspot.com/reports/create-custom-single-object-reports) · [Manage dashboards](https://knowledge.hubspot.com/dashboards/manage-your-dashboards)
 
 ## Inspect one booking from the command line
 

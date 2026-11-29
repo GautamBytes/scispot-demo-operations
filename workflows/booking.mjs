@@ -84,22 +84,19 @@ export function readHandoff(result, notes) {
     const data = JSON.parse(content);
     if (!data || typeof data !== 'object' || Array.isArray(data)) return review;
 
-    const fields = [
-      ['goal', 'Goal'],
-      ['integration', 'Integration'],
-      ['migration', 'Migration'],
-      ['openQuestions', 'Open questions'],
-    ];
-    if (Object.keys(data).some((key) => !fields.some(([field]) => field === key))) return review;
-    const lines = [];
-    for (const [key, label] of fields) {
+    const fields = ['goal', 'integration', 'migration', 'openQuestions'];
+    if (Object.keys(data).some((key) => !fields.includes(key))) return review;
+    const excerpts = new Set();
+    for (const key of fields) {
       const excerpt = data[key];
       if (excerpt === undefined || excerpt === null || excerpt === '') continue;
       if (typeof excerpt !== 'string' || excerpt.length > 240 || !excerpt.trim() ||
           /[\r\n]/.test(excerpt) || !notes.includes(excerpt)) return review;
-      lines.push(`${label}: ${excerpt}`);
+      excerpts.add(excerpt);
     }
-    return lines.length ? { status: 'extracted', summary: lines.join('\n') } : review;
+    if (excerpts.size === 0) return review;
+    const lines = [...excerpts].sort((a, b) => notes.indexOf(a) - notes.indexOf(b));
+    return { status: 'extracted', summary: lines.map((excerpt) => `• ${excerpt}`).join('\n') };
   } catch {
     return review;
   }

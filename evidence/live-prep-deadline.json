@@ -1,0 +1,17 @@
+{
+  "mode": "n8n and HubSpot developer test account",
+  "startedAt": "2026-11-29T07:38:38.574Z",
+  "checks": [
+    "All three live bookings received a prep task and started in Pending.",
+    "HubSpot marked the unfinished booking Overdue after the deadline.",
+    "The completed booking stayed Complete after the deadline.",
+    "The booking moved to Closed Won left the timer without becoming Overdue."
+  ],
+  "status": "passed",
+  "nativeNotification": "Observed Demo prep overdue in the HubSpot sandbox notification center.",
+  "nativeDashboardReports": [
+    "Demo bookings by source",
+    "Overdue demo prep",
+    "Open customer-success handoffs"
+  ]
+}
