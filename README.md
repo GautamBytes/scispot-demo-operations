@@ -1,5 +1,7 @@
 # Demo booking to customer-success handoff
 
+[Watch the 92-second walkthrough](https://gautambytes.github.io/scispot-demo-operations/)
+
 A work sample inspired by Scispot’s public consultation flow. A synthetic demo booking enters n8n, becomes a linked contact and deal in HubSpot, and gives Sales and Customer Success a task at the right stage. The routing and deadlines are proposed for this sample. [Scispot booking flow](https://www.scispot.com/demo-request) · [Walkthrough and rollout](https://www.scispot.com/demo-request-new)
 
 ## Run the local rehearsal
