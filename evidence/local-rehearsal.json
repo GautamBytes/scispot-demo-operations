@@ -1,0 +1,24 @@
+{
+  "mode": "n8n and local provider fixture",
+  "startedAt": "2026-11-29T07:05:26.926Z",
+  "checks": [
+    "Unauthenticated and invalid requests leave CRM unchanged.",
+    "The forced failure leaves one contact and no deal.",
+    "The n8n error workflow posts an execution reference to the local Slack fixture.",
+    "Two concurrent replays reuse the original contact, deal, and association.",
+    "A booking ID submitted with another email returns 409 before a CRM write.",
+    "Replay preserves Closed Won.",
+    "An interrupted pending deal is linked and made ready without a replacement.",
+    "Other lab types reach the manual-review route.",
+    "Bioanalytical CRO bookings reach the CRO route.",
+    "The form proxy submits through n8n and returns the stored deal ID."
+  ],
+  "status": "passed",
+  "n8nVersion": "2.49.8",
+  "alertExecution": {
+    "id": "56",
+    "status": "success",
+    "destination": "local Slack fixture"
+  },
+  "crmProvider": "local fixture"
+}

@@ -1,0 +1,10 @@
+{
+  "bookingId": "e42deb61-55db-42dc-bcd6-c06d899f555e",
+  "firstName": "Maya",
+  "lastName": "Rao",
+  "email": "maya.rao@example.com",
+  "labType": "Clinical molecular diagnostic labs",
+  "appointmentAt": "2027-01-19T10:30:00-05:00",
+  "source": "demo_page",
+  "notes": "We want to migrate historical records from a spreadsheet. The team needs to import instrument exports. We still need to confirm who owns the migration."
+}

@@ -1,0 +1,163 @@
+{
+  "id": "ScispotErrors01",
+  "name": "Scispot sample | Booking failure alert",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "017674ce-9fae-4564-a271-afd3b646e738",
+      "name": "Workflow failed"
+    },
+    {
+      "parameters": {
+        "jsCode": "const failure = $input.first().json;\nconst execution = failure.execution ?? {};\nconst bookingId = /^\\[booking ([A-Za-z0-9_-]{8,80})\\]/.exec(execution.error?.message ?? '')?.[1];\nconst executionId = /^\\d+$/.test(String(execution.id ?? '')) ? String(execution.id) : undefined;\nconst step = execution.lastNodeExecuted ?? 'Trigger';\nconst runLink = /^https?:\\/\\/[^\\s<>]+$/.test(execution.url ?? '') ? execution.url : undefined;\nconst parts = [\n  'Demo booking workflow failed',\n  'Step: ' + step,\n  executionId && 'n8n execution: ' + executionId,\n  bookingId && 'Booking ID: ' + bookingId,\n  runLink && 'Execution: <' + runLink + '>',\n];\nreturn [{ json: { text: parts.filter(Boolean).join('\\n') } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        248,
+        0
+      ],
+      "id": "0fc5ded1-9987-4da1-ae0b-767fb123a814",
+      "name": "Prepare alert"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ff9ca3ec-be68-431e-a1bd-feb356275312",
+              "leftValue": "={{ Boolean($env.SCISPOT_SLACK_WEBHOOK_URL) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        0
+      ],
+      "id": "78b51f73-1ff8-46f4-aa60-1b496d171005",
+      "name": "Slack configured?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SCISPOT_SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {
+          "timeout": 12000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        744,
+        0
+      ],
+      "id": "28875c8b-4b39-4f82-abf6-2e969e1777df",
+      "name": "Send Slack alert"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { statusCode } = $input.first().json;\nif (statusCode !== 200) throw new Error('Slack alert delivery failed with status ' + (statusCode ?? 'unavailable') + '.');\nreturn [{ json: { delivered: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        0
+      ],
+      "id": "a56c3827-3b6d-4fe0-a632-8030a2935578",
+      "name": "Confirm alert delivery"
+    }
+  ],
+  "connections": {
+    "Workflow failed": {
+      "main": [
+        [
+          {
+            "node": "Prepare alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare alert": {
+      "main": [
+        [
+          {
+            "node": "Slack configured?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack configured?": {
+      "main": [
+        [
+          {
+            "node": "Send Slack alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Slack alert": {
+      "main": [
+        [
+          {
+            "node": "Confirm alert delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  }
+}

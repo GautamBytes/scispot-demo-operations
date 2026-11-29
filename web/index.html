@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo booking work sample</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <main class="layout">
+    <aside class="overview" aria-labelledby="overview-heading">
+      <p class="overline">Independent work sample for Scispot</p>
+      <h1 id="overview-heading">From booking to onboarding.</h1>
+      <p class="intro">Submit a fictional lab inquiry to see the sales and customer success workflow.</p>
+
+      <h2 class="path-title">After you submit</h2>
+      <ol class="path">
+        <li><strong>Booking intake</strong><span>n8n validates the booking and syncs it to the CRM.</span></li>
+        <li><strong>Sales follow-up</strong><span>HubSpot routes the deal and creates a prep task.</span></li>
+        <li><strong>Customer handoff</strong><span>A closed deal passes the booking context to onboarding.</span></li>
+      </ol>
+    </aside>
+
+    <section class="booking" aria-labelledby="booking-heading">
+      <header class="booking-header">
+        <div>
+          <h2 id="booking-heading">Test a booking</h2>
+          <p>Use fictional details. This form reserves no calendar slot.</p>
+        </div>
+        <button class="secondary" id="load-sample" type="button">Load sample</button>
+      </header>
+
+      <form id="booking-form">
+        <div class="fields">
+          <div class="field">
+            <label for="first-name">First name</label>
+            <input id="first-name" name="firstName" type="text" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="last-name">Last name</label>
+            <input id="last-name" name="lastName" type="text" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="work-email">Work email</label>
+            <input id="work-email" name="email" type="email" maxlength="200" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="lab-type">Lab type</label>
+            <select id="lab-type" name="labType" required>
+              <option value="" selected disabled>Select your lab type</option>
+              <option>Bioanalytical CRO labs</option>
+              <option>Clinical molecular diagnostic labs</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="appointment">Example appointment</label>
+            <input id="appointment" name="appointment" type="datetime-local" aria-describedby="timezone" required>
+            <span class="hint" id="timezone">Times use your device’s time zone.</span>
+          </div>
+          <div class="field field-wide">
+            <label for="notes">What would you like to cover? <span class="optional">(optional)</span></label>
+            <textarea id="notes" name="notes" rows="4" maxlength="1000" placeholder="For example, migrating project records from a spreadsheet."></textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit" id="submit-booking">Submit test booking</button>
+          <p id="progress" class="hint" role="status"></p>
+        </div>
+      </form>
+
+      <p id="booking-error" class="error" role="alert" hidden></p>
+
+      <section class="receipt" id="booking-receipt" aria-labelledby="receipt-heading" tabindex="-1" hidden>
+        <h3 id="receipt-heading"></h3>
+        <dl>
+          <div><dt>Sales route</dt><dd id="receipt-route"></dd></div>
+          <div><dt>Contact ID</dt><dd id="receipt-contact"></dd></div>
+          <div><dt>Deal ID</dt><dd id="receipt-deal"></dd></div>
+          <div class="receipt-id"><dt>Booking ID</dt><dd id="receipt-id"></dd></div>
+        </dl>
+        <p class="hint" id="receipt-help"></p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

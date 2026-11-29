@@ -1,0 +1,15 @@
+{
+  "name": "scispot-demo-operations",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start:form": "node web/server.mjs",
+    "verify:local": "node scripts/verify-replay.mjs local",
+    "verify:hubspot": "node scripts/verify-replay.mjs hubspot"
+  }
+}
