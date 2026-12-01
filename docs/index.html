@@ -7,239 +7,407 @@
   <title>Three n8n and HubSpot demos for Scispot</title>
   <style>
     :root {
-      color-scheme: dark;
-      --background: #101e2b;
-      --player: #07131d;
-      --text: #f0f5f4;
-      --muted: #b6c9ca;
-      --accent: #a6f5e2;
-      --line: #365364;
-      background: var(--background);
-      color: var(--text);
+      color-scheme: light;
+      --page: #f5f7fe;
+      --white: #ffffff;
+      --ink: #171c31;
+      --muted: #525d76;
+      --line: #dde1ef;
+      --accent: #4857d9;
+      --accent-wash: #eff1ff;
+      background: var(--page);
+      color: var(--ink);
       font: 100%/1.55 system-ui, sans-serif;
     }
 
-    body { margin: 0; }
-
-    main {
-      width: min(100% - 2rem, 75rem);
-      margin-inline: auto;
-      padding: clamp(2rem, 5vw, 4.5rem) 0;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, p { margin: 0; }
 
     a {
-      color: var(--accent);
+      color: var(--demo, var(--accent));
       text-underline-offset: 0.22em;
     }
 
     :focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--demo, var(--accent));
       outline-offset: 4px;
     }
 
-    .heading-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.5rem 1.5rem;
+    .page {
+      width: min(calc(100% - 2rem), 73rem);
+      margin-inline: auto;
     }
 
-    .label {
-      margin: 0;
-      color: var(--accent);
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
+    .masthead {
+      border-bottom: 1px solid var(--line);
+      background: var(--white);
+    }
+
+    .masthead .page {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      min-height: 4.15rem;
+      padding-block: 0.55rem;
+    }
+
+    .masthead p { color: var(--muted); font-size: 0.9rem; }
+    .masthead strong { color: var(--ink); }
+
+    .repo-link {
+      padding: 0.42rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 0.55rem;
+      color: var(--ink);
+      font-size: 0.86rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .repo-link:hover { background: var(--accent-wash); }
+
+    .intro-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.23fr) minmax(18rem, 1fr);
+      align-items: center;
+      gap: clamp(1.6rem, 5vw, 4.6rem);
+      padding-block: clamp(2rem, 5vw, 4.6rem) clamp(2rem, 4.4vw, 3.65rem);
     }
 
     h1, h2 {
-      margin: 0;
-      font-weight: 650;
-      line-height: 1.08;
-      letter-spacing: -0.035em;
+      font-family: "Avenir Next", system-ui, sans-serif;
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.05em;
     }
 
-    h1 {
-      margin-top: 0.85rem;
-      max-width: 24ch;
-      font-size: clamp(2.35rem, 5.6vw, 4.2rem);
+    h1 { font-size: clamp(2.5rem, 4.9vw, 4.4rem); text-wrap: balance; }
+
+    h1 span {
+      display: block;
+      margin-top: 0.06em;
+      color: var(--accent);
     }
 
-    h2 { font-size: clamp(1.55rem, 2.8vw, 2.2rem); }
-
-    .intro, .chapter p {
-      margin: 0.9rem 0 0;
-      max-width: 59ch;
+    .intro {
+      max-width: 48ch;
+      margin-top: 1.05rem;
       color: var(--muted);
+      font-size: clamp(0.96rem, 1.5vw, 1.08rem);
     }
 
-    .chapters, .resources {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.55rem 1.25rem;
+    .demo-index {
+      padding: 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 1.15rem;
+      background: var(--white);
+      box-shadow: 0 12px 30px rgb(26 39 91 / 0.055);
     }
 
-    .chapters { margin-top: 1.65rem; }
+    .index-heading {
+      padding: 0.5rem 0.46rem 0.55rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
 
-    .chapters a {
-      padding-block: 0.45rem;
-      font-weight: 600;
+    [data-demo="booking"] { --demo: #4857d9; --wash: #eff1ff; }
+    [data-demo="health"] { --demo: #0e776a; --wash: #eaf6f1; }
+    [data-demo="attribution"] { --demo: #ab4c13; --wash: #fdf3e8; }
+
+    .index-link {
+      display: grid;
+      grid-template-columns: 0.24rem minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 4.25rem;
+      padding: 0.68rem 0.7rem;
+      border-radius: 0.65rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .index-link::before {
+      align-self: stretch;
+      border-radius: 0.25rem;
+      background: var(--demo);
+      content: "";
+    }
+
+    .index-link + .index-link { margin-top: 0.19rem; }
+    .index-link:hover { background: var(--wash); }
+
+    .index-name, .index-result { display: block; }
+    .index-name { font-size: 0.93rem; font-weight: 740; }
+    .index-result { color: var(--muted); font-size: 0.8rem; }
+
+    time {
+      padding: 0.22rem 0.42rem;
+      border-radius: 0.37rem;
+      background: var(--wash);
+      color: var(--demo);
+      font-size: 0.77rem;
+      font-weight: 720;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .demo-list {
+      display: grid;
+      gap: clamp(1rem, 3vw, 1.7rem);
+      padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
     }
 
     .chapter {
       display: grid;
-      grid-template-columns: minmax(13rem, 1fr) minmax(0, 2.4fr);
-      grid-template-rows: auto auto 1fr;
-      grid-template-areas:
-        "heading video"
-        "resources video"
-        "walkthrough video";
-      gap: 1rem clamp(1.4rem, 4vw, 3.25rem);
+      grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 1fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas: "player heading" "player notes";
       align-items: start;
-      scroll-margin-block-start: 1.5rem;
-      border-top: 1px solid var(--line);
-      padding-block: clamp(1.6rem, 4vw, 2.8rem);
+      gap: 0.85rem clamp(1rem, 2.6vw, 2rem);
+      padding: clamp(0.85rem, 2.1vw, 1.4rem);
+      border: 1px solid var(--line);
+      border-radius: clamp(1rem, 2vw, 1.45rem);
+      background: var(--white);
+      box-shadow: 0 10px 28px rgb(26 39 91 / 0.04);
+      scroll-margin-block-start: 1.2rem;
     }
 
-    .chapter:first-of-type { margin-top: 1.4rem; }
-    .chapter header { grid-area: heading; }
-    .resources { grid-area: resources; }
+    .chapter:target { outline: 2px solid var(--demo); outline-offset: 3px; }
+    .chapter header { grid-area: heading; padding-top: 0.35rem; }
+    h2 { font-size: clamp(1.6rem, 2.85vw, 2.45rem); }
+
+    .chapter header p {
+      margin-top: 0.72rem;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .player {
+      grid-area: player;
+      min-width: 0;
+      padding: 0.3rem;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 0.95rem;
+      background: var(--wash);
+    }
 
     video {
-      grid-area: video;
       display: block;
       width: 100%;
       height: auto;
       aspect-ratio: 16 / 9;
-      border-radius: 0.45rem;
-      background: var(--player);
-      outline: 1px solid var(--line);
+      border-radius: 0.65rem;
+      background: var(--wash);
     }
 
+    video:focus-visible { outline-offset: -3px; }
+    .chapter-notes { grid-area: notes; min-width: 0; }
+
+    .result {
+      padding: 0.57rem 0.72rem;
+      border-radius: 0.48rem;
+      background: var(--wash);
+      color: var(--demo);
+      font-size: 0.83rem;
+      font-weight: 660;
+    }
+
+    .resources {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 0.75rem;
+      margin-block: 0.75rem;
+    }
+
+    .resources a {
+      display: inline-block;
+      padding-block: 0.38rem;
+      font-size: 0.8rem;
+      font-weight: 650;
+    }
+
+    .resources .primary {
+      padding-inline: 0.65rem;
+      border-radius: 0.42rem;
+      background: var(--demo);
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .resources .primary:hover { box-shadow: inset 0 0 0 1px currentColor; }
+
     details {
-      grid-area: walkthrough;
-      padding-top: 0.8rem;
-      color: var(--muted);
       border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.86rem;
     }
 
     summary {
-      width: fit-content;
-      color: var(--text);
+      padding-block: 0.68rem 0.25rem;
+      color: var(--ink);
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 670;
     }
 
-    ol {
-      padding-left: 1.25rem;
-      margin-bottom: 0;
-    }
+    summary:hover { color: var(--demo); }
+    summary::marker { color: var(--demo); }
+    ol { margin-block: 0.45rem 0; padding-left: 1.25rem; }
+    li + li { margin-top: 0.42rem; }
 
-    li + li { margin-top: 0.5rem; }
+    @media (max-width: 48rem) {
+      .intro-layout, .chapter { grid-template-columns: minmax(0, 1fr); }
 
-    @media (max-width: 44rem) {
       .chapter {
-        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto;
-        grid-template-areas: "heading" "video" "resources" "walkthrough";
+        grid-template-areas: "heading" "player" "notes";
       }
+
+      .chapter header { padding-top: 0; }
+    }
+
+    @media (max-width: 26rem) {
+      .page { width: calc(100% - 1.4rem); }
+      .index-link { gap: 0.6rem; padding-inline: 0.45rem; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="heading-row">
-        <p class="label">Work samples for Scispot</p>
-        <a href="https://github.com/GautamBytes/scispot-demo-operations">View the repository</a>
-      </div>
-      <h1>Three things I built in n8n and HubSpot</h1>
-      <p class="intro">I made up the bookings and ran them through n8n and a HubSpot Developer Test Account. The clips show what I tested and what ended up in HubSpot.</p>
-      <nav class="chapters" aria-label="Jump to a demo">
-        <a href="#booking">Booking to onboarding</a>
-        <a href="#crm-health">CRM health check</a>
-        <a href="#lead-attribution">Lead attribution</a>
-      </nav>
-    </header>
+  <header class="masthead">
+    <div class="page">
+      <p>Work samples for <strong>Scispot</strong></p>
+      <a class="repo-link" href="https://github.com/GautamBytes/scispot-demo-operations">View the repository <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
 
-    <section class="chapter" id="booking" aria-labelledby="booking-title">
+  <main class="page">
+    <div class="intro-layout">
       <header>
-        <h2 id="booking-title">Booking to onboarding</h2>
-        <p>I stopped a run right after HubSpot saved the contact. Then I sent the booking again to see what happened to the deal and the follow-up tasks.</p>
+        <h1>Three things I built <span>in n8n and HubSpot</span></h1>
+        <p class="intro">I made up the bookings and ran them through n8n and a HubSpot Developer Test Account. The clips show what I tested and what ended up in HubSpot.</p>
       </header>
-      <video controls playsinline preload="metadata" width="1920" height="1080"
-             poster="media/scispot-demo-poster.jpg?v=2" aria-label="Booking to onboarding video">
-        <source src="media/scispot-demo.mp4?v=2" type="video/mp4">
-        <a href="media/scispot-demo.mp4?v=2">Download the booking walkthrough</a> to play it.
-      </video>
-      <nav class="resources" aria-label="Booking demo resources">
-        <a href="media/scispot-demo.mp4?v=2" download="Scispot_Demo_Operations.mp4" aria-label="Download the booking demo MP4">Download MP4</a>
-        <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/evidence/live-hubspot-replay.json" aria-label="View booking test evidence">Test results</a>
-        <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/docs/hubspot.md">HubSpot setup</a>
+      <nav class="demo-index" aria-labelledby="demo-index-heading">
+        <p class="index-heading" id="demo-index-heading">Jump to a demo</p>
+        <a class="index-link" data-demo="booking" href="#booking">
+          <span>
+            <span class="index-name">Booking to onboarding</span>
+            <span class="index-result">One deal after two retries</span>
+          </span>
+          <time datetime="PT1M32S">1:32</time>
+        </a>
+        <a class="index-link" data-demo="health" href="#crm-health">
+          <span>
+            <span class="index-name">CRM health check</span>
+            <span class="index-result">One repair, zero writes on rerun</span>
+          </span>
+          <time datetime="PT33S">0:33</time>
+        </a>
+        <a class="index-link" data-demo="attribution" href="#lead-attribution">
+          <span>
+            <span class="index-name">Lead attribution</span>
+            <span class="index-result">Three deals, one reached Qualified</span>
+          </span>
+          <time datetime="PT30S">0:30</time>
+        </a>
       </nav>
-      <details>
-        <summary>Read the booking walkthrough</summary>
-        <ol>
-          <li>I sent a test booking through the form. n8n wrote it to HubSpot and sent back the contact and deal IDs.</li>
-          <li>On a separate run, I triggered an error after n8n saved the contact. I sent the same booking twice. Both retries came back with the same contact and deal.</li>
-          <li>CRO and diagnostics bookings go to different prep queues. If the lab type doesn't match either, the deal shows up in a HubSpot list for manual review.</li>
-          <li>I moved the deal to Closed won and HubSpot made a handoff task. I sent the booking one more time and checked that the deal stage and both task IDs stayed the same.</li>
-          <li>I left one prep task pending long enough to trigger an alert in HubSpot. The dashboard shows where bookings came from, which prep is overdue, and which handoffs are still open.</li>
-        </ol>
-      </details>
-    </section>
+    </div>
 
-    <section class="chapter" id="crm-health" aria-labelledby="crm-health-title">
-      <header>
-        <h2 id="crm-health-title">CRM health check</h2>
-        <p>I set up four test deals to see what the check would find. It repaired one missing contact link. The next run made zero writes.</p>
-      </header>
-      <video controls playsinline preload="none" width="1920" height="1080"
-             poster="media/crm-health-poster.jpg?v=2" aria-label="CRM health check video">
-        <source src="media/crm-health.mp4?v=2" type="video/mp4">
-        <a href="media/crm-health.mp4?v=2">Download the CRM health walkthrough</a> to play it.
-      </video>
-      <nav class="resources" aria-label="CRM health demo resources">
-        <a href="media/crm-health.mp4?v=2" download="Scispot_CRM_Health.mp4" aria-label="Download the CRM health check MP4">Download MP4</a>
-        <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/evidence/live-crm-health.json" aria-label="View CRM health test evidence">Test results</a>
-        <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/scripts/verify-health.mjs" aria-label="View the CRM health verification script">Test script</a>
-      </nav>
-      <details>
-        <summary>Read the CRM health walkthrough</summary>
-        <ol>
-          <li>I ran it in audit mode first. It found a stalled booking, a missing contact link, a link to the wrong contact, and a healthy deal.</li>
-          <li>In repair mode, n8n found the one contact whose email matched the booking. It checked the link again before adding that contact to the deal.</li>
-          <li>I ran repair a second time and got zero writes. The stalled booking and conflicting link stayed in review, and the deal stages and owners stayed the same.</li>
-        </ol>
-      </details>
-    </section>
+    <div class="demo-list">
+      <section class="chapter" data-demo="booking" id="booking" aria-labelledby="booking-title">
+        <header>
+          <h2 id="booking-title">Booking to onboarding</h2>
+          <p>I stopped a run right after HubSpot saved the contact. Then I sent the booking again to see what happened to the deal and the follow-up tasks.</p>
+        </header>
+        <div class="player">
+          <video controls playsinline preload="metadata" width="1920" height="1080"
+                 poster="media/scispot-demo-poster.jpg?v=3" aria-label="Booking to onboarding video">
+            <source src="media/scispot-demo.mp4?v=3" type="video/mp4">
+            <a href="media/scispot-demo.mp4?v=3">Download the booking walkthrough</a> to play it.
+          </video>
+        </div>
+        <div class="chapter-notes">
+          <p class="result">The prep and handoff task IDs stayed the same after replay.</p>
+          <nav class="resources" aria-label="Booking demo resources">
+            <a href="media/scispot-demo.mp4?v=3" download="Scispot_Demo_Operations.mp4" aria-label="Download the booking demo MP4">Download MP4</a>
+            <a class="primary" href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/evidence/live-hubspot-replay.json" aria-label="View booking test evidence">Test results</a>
+            <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/docs/hubspot.md">HubSpot setup</a>
+          </nav>
+          <details>
+            <summary>Read the booking walkthrough</summary>
+            <ol>
+              <li>I sent a test booking through the form. n8n wrote it to HubSpot and sent back the contact and deal IDs.</li>
+              <li>On a separate run, I triggered an error after n8n saved the contact. I sent the same booking twice. Both retries came back with the same contact and deal.</li>
+              <li>CRO and diagnostics bookings go to different prep queues. If the lab type doesn't match either, the deal shows up in a HubSpot list for manual review.</li>
+              <li>I moved the deal to Closed won and HubSpot made a handoff task. I sent the booking one more time and checked that the deal stage and both task IDs stayed the same.</li>
+              <li>I left one prep task pending long enough to trigger an alert in HubSpot. The dashboard shows where bookings came from, which prep is overdue, and which handoffs are still open.</li>
+            </ol>
+          </details>
+        </div>
+      </section>
 
-    <section class="chapter" id="lead-attribution" aria-labelledby="lead-attribution-title">
-      <header>
-        <h2 id="lead-attribution-title">Lead attribution</h2>
-        <p>I tested what happens when someone finds the integrations page and comes back later to book directly. HubSpot kept the original source on the deal.</p>
-      </header>
-      <video controls playsinline preload="none" width="1920" height="1080"
-             poster="media/lead-attribution-poster.jpg?v=2" aria-label="Lead attribution video">
-        <source src="media/lead-attribution.mp4?v=2" type="video/mp4">
-        <a href="media/lead-attribution.mp4?v=2">Download the lead attribution walkthrough</a> to play it.
-      </video>
-      <nav class="resources" aria-label="Lead attribution demo resources">
-        <a href="media/lead-attribution.mp4?v=2" download="Scispot_Lead_Attribution.mp4" aria-label="Download the lead attribution MP4">Download MP4</a>
-        <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/evidence/live-lead-attribution.json" aria-label="View lead attribution test evidence">Test results</a>
-        <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/scripts/verify-attribution.mjs" aria-label="View the lead attribution verification script">Test script</a>
-      </nav>
-      <details>
-        <summary>Read the lead attribution walkthrough</summary>
-        <ol>
-          <li>I gave n8n two test events. First came a visit to the integrations directory. The later booking had no campaign tag.</li>
-          <li>HubSpot stored Integration directory as the first touch and Direct as the booking touch. I sent the same request twice at once and checked that n8n wrote the attribution once.</li>
-          <li>I moved one deal to Qualified and counted each deal ID once using HubSpot search. One of the two deals that started on the integrations page reached Qualified. The direct deal stayed at Demo booked.</li>
-        </ol>
-      </details>
-    </section>
+      <section class="chapter" data-demo="health" id="crm-health" aria-labelledby="crm-health-title">
+        <header>
+          <h2 id="crm-health-title">CRM health check</h2>
+          <p>I set up four test deals to see what the check would find. It repaired one missing contact link. The next run made zero writes.</p>
+        </header>
+        <div class="player">
+          <video controls playsinline preload="none" width="1920" height="1080"
+                 poster="media/crm-health-poster.jpg?v=3" aria-label="CRM health check video">
+            <source src="media/crm-health.mp4?v=3" type="video/mp4">
+            <a href="media/crm-health.mp4?v=3">Download the CRM health walkthrough</a> to play it.
+          </video>
+        </div>
+        <div class="chapter-notes">
+          <p class="result">The deal stages and owners stayed the same.</p>
+          <nav class="resources" aria-label="CRM health demo resources">
+            <a href="media/crm-health.mp4?v=3" download="Scispot_CRM_Health.mp4" aria-label="Download the CRM health check MP4">Download MP4</a>
+            <a class="primary" href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/evidence/live-crm-health.json" aria-label="View CRM health test evidence">Test results</a>
+            <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/scripts/verify-health.mjs" aria-label="View the CRM health verification script">Test script</a>
+          </nav>
+          <details>
+            <summary>Read the CRM health walkthrough</summary>
+            <ol>
+              <li>I ran it in audit mode first. It found a stalled booking, a missing contact link, a link to the wrong contact, and a healthy deal.</li>
+              <li>In repair mode, n8n found the one contact whose email matched the booking. It checked the link again before adding that contact to the deal.</li>
+              <li>I ran repair a second time and got zero writes. The stalled booking and conflicting link stayed in review, and the deal stages and owners stayed the same.</li>
+            </ol>
+          </details>
+        </div>
+      </section>
+
+      <section class="chapter" data-demo="attribution" id="lead-attribution" aria-labelledby="lead-attribution-title">
+        <header>
+          <h2 id="lead-attribution-title">Lead attribution</h2>
+          <p>I tested what happens when someone finds the integrations page and comes back later to book directly. HubSpot kept the original source on the deal.</p>
+        </header>
+        <div class="player">
+          <video controls playsinline preload="none" width="1920" height="1080"
+                 poster="media/lead-attribution-poster.jpg?v=3" aria-label="Lead attribution video">
+            <source src="media/lead-attribution.mp4?v=3" type="video/mp4">
+            <a href="media/lead-attribution.mp4?v=3">Download the lead attribution walkthrough</a> to play it.
+          </video>
+        </div>
+        <div class="chapter-notes">
+          <p class="result">HubSpot kept both sources. The report counted each deal ID once.</p>
+          <nav class="resources" aria-label="Lead attribution demo resources">
+            <a href="media/lead-attribution.mp4?v=3" download="Scispot_Lead_Attribution.mp4" aria-label="Download the lead attribution MP4">Download MP4</a>
+            <a class="primary" href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/evidence/live-lead-attribution.json" aria-label="View lead attribution test evidence">Test results</a>
+            <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/scripts/verify-attribution.mjs" aria-label="View the lead attribution verification script">Test script</a>
+          </nav>
+          <details>
+            <summary>Read the lead attribution walkthrough</summary>
+            <ol>
+              <li>I gave n8n two test events. First came a visit to the integrations directory. The later booking had no campaign tag.</li>
+              <li>HubSpot stored Integration directory as the first touch and Direct as the booking touch. I sent the same request twice at once and checked that n8n wrote the attribution once.</li>
+              <li>I moved one deal to Qualified and counted each deal ID once using HubSpot search. One of the two deals that started on the integrations page reached Qualified. The direct deal stayed at Demo booked.</li>
+            </ol>
+          </details>
+        </div>
+      </section>
+    </div>
   </main>
 </body>
 </html>
