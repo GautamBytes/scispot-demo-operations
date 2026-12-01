@@ -8,13 +8,15 @@
   <style>
     :root {
       color-scheme: light;
-      --page: #f5f7fe;
+      --page: #f9f9fb;
       --white: #ffffff;
-      --ink: #171c31;
-      --muted: #525d76;
-      --line: #dde1ef;
-      --accent: #4857d9;
-      --accent-wash: #eff1ff;
+      --ink: #101828;
+      --muted: #4c5467;
+      --line: #eaecf0;
+      --accent: #6941c6;
+      --accent-wash: #f1edff;
+      --action: #000000;
+      --button-border: #d0d5dd;
       background: var(--page);
       color: var(--ink);
       font: 100%/1.55 system-ui, sans-serif;
@@ -58,7 +60,7 @@
 
     .repo-link {
       padding: 0.42rem 0.8rem;
-      border: 1px solid var(--line);
+      border: 1px solid var(--button-border);
       border-radius: 0.55rem;
       color: var(--ink);
       font-size: 0.86rem;
@@ -103,7 +105,7 @@
       border: 1px solid var(--line);
       border-radius: 1.15rem;
       background: var(--white);
-      box-shadow: 0 12px 30px rgb(26 39 91 / 0.055);
+      box-shadow: 0 12px 30px rgb(16 24 40 / 0.055);
     }
 
     .index-heading {
@@ -113,9 +115,9 @@
       font-weight: 700;
     }
 
-    [data-demo="booking"] { --demo: #4857d9; --wash: #eff1ff; }
-    [data-demo="health"] { --demo: #0e776a; --wash: #eaf6f1; }
-    [data-demo="attribution"] { --demo: #ab4c13; --wash: #fdf3e8; }
+    [data-demo="booking"] { --demo: #6941c6; --wash: #f1edff; --marker: #9073f7; }
+    [data-demo="health"] { --demo: #2d3958; --wash: #e0f9ff; --marker: #01d2fc; }
+    [data-demo="attribution"] { --demo: #c11574; --wash: #fef1f2; --marker: #c11574; }
 
     .index-link {
       display: grid;
@@ -132,7 +134,7 @@
     .index-link::before {
       align-self: stretch;
       border-radius: 0.25rem;
-      background: var(--demo);
+      background: var(--marker);
       content: "";
     }
 
@@ -170,7 +172,7 @@
       border: 1px solid var(--line);
       border-radius: clamp(1rem, 2vw, 1.45rem);
       background: var(--white);
-      box-shadow: 0 10px 28px rgb(26 39 91 / 0.04);
+      box-shadow: 0 10px 28px rgb(16 24 40 / 0.04);
       scroll-margin-block-start: 1.2rem;
     }
 
@@ -233,7 +235,7 @@
     .resources .primary {
       padding-inline: 0.65rem;
       border-radius: 0.42rem;
-      background: var(--demo);
+      background: var(--action);
       color: var(--white);
       text-decoration: none;
     }
@@ -323,15 +325,15 @@
         </header>
         <div class="player">
           <video controls playsinline preload="metadata" width="1920" height="1080"
-                 poster="media/scispot-demo-poster.jpg?v=3" aria-label="Booking to onboarding video">
-            <source src="media/scispot-demo.mp4?v=3" type="video/mp4">
-            <a href="media/scispot-demo.mp4?v=3">Download the booking walkthrough</a> to play it.
+                 poster="media/scispot-demo-poster.jpg?v=4" aria-label="Booking to onboarding video">
+            <source src="media/scispot-demo.mp4?v=4" type="video/mp4">
+            <a href="media/scispot-demo.mp4?v=4">Download the booking walkthrough</a> to play it.
           </video>
         </div>
         <div class="chapter-notes">
           <p class="result">The prep and handoff task IDs stayed the same after replay.</p>
           <nav class="resources" aria-label="Booking demo resources">
-            <a href="media/scispot-demo.mp4?v=3" download="Scispot_Demo_Operations.mp4" aria-label="Download the booking demo MP4">Download MP4</a>
+            <a href="media/scispot-demo.mp4?v=4" download="Scispot_Demo_Operations.mp4" aria-label="Download the booking demo MP4">Download MP4</a>
             <a class="primary" href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/evidence/live-hubspot-replay.json" aria-label="View booking test evidence">Test results</a>
             <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/docs/hubspot.md">HubSpot setup</a>
           </nav>
@@ -355,15 +357,15 @@
         </header>
         <div class="player">
           <video controls playsinline preload="none" width="1920" height="1080"
-                 poster="media/crm-health-poster.jpg?v=3" aria-label="CRM health check video">
-            <source src="media/crm-health.mp4?v=3" type="video/mp4">
-            <a href="media/crm-health.mp4?v=3">Download the CRM health walkthrough</a> to play it.
+                 poster="media/crm-health-poster.jpg?v=4" aria-label="CRM health check video">
+            <source src="media/crm-health.mp4?v=4" type="video/mp4">
+            <a href="media/crm-health.mp4?v=4">Download the CRM health walkthrough</a> to play it.
           </video>
         </div>
         <div class="chapter-notes">
           <p class="result">The deal stages and owners stayed the same.</p>
           <nav class="resources" aria-label="CRM health demo resources">
-            <a href="media/crm-health.mp4?v=3" download="Scispot_CRM_Health.mp4" aria-label="Download the CRM health check MP4">Download MP4</a>
+            <a href="media/crm-health.mp4?v=4" download="Scispot_CRM_Health.mp4" aria-label="Download the CRM health check MP4">Download MP4</a>
             <a class="primary" href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/evidence/live-crm-health.json" aria-label="View CRM health test evidence">Test results</a>
             <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/scripts/verify-health.mjs" aria-label="View the CRM health verification script">Test script</a>
           </nav>
@@ -385,15 +387,15 @@
         </header>
         <div class="player">
           <video controls playsinline preload="none" width="1920" height="1080"
-                 poster="media/lead-attribution-poster.jpg?v=3" aria-label="Lead attribution video">
-            <source src="media/lead-attribution.mp4?v=3" type="video/mp4">
-            <a href="media/lead-attribution.mp4?v=3">Download the lead attribution walkthrough</a> to play it.
+                 poster="media/lead-attribution-poster.jpg?v=4" aria-label="Lead attribution video">
+            <source src="media/lead-attribution.mp4?v=4" type="video/mp4">
+            <a href="media/lead-attribution.mp4?v=4">Download the lead attribution walkthrough</a> to play it.
           </video>
         </div>
         <div class="chapter-notes">
           <p class="result">HubSpot kept both sources. The report counted each deal ID once.</p>
           <nav class="resources" aria-label="Lead attribution demo resources">
-            <a href="media/lead-attribution.mp4?v=3" download="Scispot_Lead_Attribution.mp4" aria-label="Download the lead attribution MP4">Download MP4</a>
+            <a href="media/lead-attribution.mp4?v=4" download="Scispot_Lead_Attribution.mp4" aria-label="Download the lead attribution MP4">Download MP4</a>
             <a class="primary" href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/evidence/live-lead-attribution.json" aria-label="View lead attribution test evidence">Test results</a>
             <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/scripts/verify-attribution.mjs" aria-label="View the lead attribution verification script">Test script</a>
           </nav>
