@@ -1,8 +1,18 @@
-# Demo booking to customer-success handoff
+# Demo operations in n8n and HubSpot
 
-[Watch the 92-second walkthrough](https://gautambytes.github.io/scispot-demo-operations/)
+These independent work samples use synthetic records in a HubSpot Developer Test Account.
 
-A work sample inspired by Scispot’s public consultation flow. A synthetic demo booking enters n8n, becomes a linked contact and deal in HubSpot, and gives Sales and Customer Success a task at the right stage. The routing and deadlines are proposed for this sample. [Scispot booking flow](https://www.scispot.com/demo-request) · [Walkthrough and rollout](https://www.scispot.com/demo-request-new)
+## Watch the demos
+
+| Demo | What to look for | Verification |
+| --- | --- | --- |
+| [Booking to onboarding](https://gautambytes.github.io/scispot-demo-operations/#booking) | Recover a failed booking, route the deal, and hand it off after Closed won. | [Live HubSpot replay](evidence/live-hubspot-replay.json) and [prep deadline](evidence/live-prep-deadline.json) |
+| [CRM health check](https://gautambytes.github.io/scispot-demo-operations/#crm-health) | Audit stalled deals and repair an unambiguous missing contact link. Replay the repair and check for extra writes. | [Live test evidence](evidence/live-crm-health.json) and [`scripts/verify-health.mjs`](scripts/verify-health.mjs) |
+| [Lead attribution](https://gautambytes.github.io/scispot-demo-operations/#lead-attribution) | Preserve the original source through a later direct booking. Verify the Qualified count by source. | [Live test evidence](evidence/live-lead-attribution.json) and [`scripts/verify-attribution.mjs`](scripts/verify-attribution.mjs) |
+
+To run the CRM health and lead attribution workflows, use the [setup and verification guide](docs/extended-demos.md).
+
+The booking demo uses Scispot’s public consultation flow as a reference. A synthetic demo booking enters n8n, becomes a linked contact and deal in HubSpot, and gives Sales and Customer Success a task at the right stage. The routing and deadlines are proposed for this sample. [Scispot booking flow](https://www.scispot.com/demo-request) · [Walkthrough and rollout](https://www.scispot.com/demo-request-new)
 
 ## Run the local rehearsal
 

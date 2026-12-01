@@ -19,6 +19,7 @@ cd "$project_root"
 : "${SCISPOT_WEBHOOK_TOKEN:?Set SCISPOT_WEBHOOK_TOKEN}"
 export N8N_USER_FOLDER N8N_PORT
 export N8N_RUNNERS_BROKER_PORT="${N8N_RUNNERS_BROKER_PORT:-5680}"
+export N8N_CONCURRENCY_PRODUCTION_LIMIT="${N8N_CONCURRENCY_PRODUCTION_LIMIT:-1}"
 export SCISPOT_WEBHOOK_TOKEN SCISPOT_HUBSPOT_BASE_URL SCISPOT_ENABLE_TEST_FAULTS
 export SCISPOT_HUBSPOT_TOKEN SCISPOT_HUBSPOT_PIPELINE_ID SCISPOT_HUBSPOT_BOOKED_STAGE_ID
 export SCISPOT_SLACK_WEBHOOK_URL SCISPOT_MODEL_URL SCISPOT_MODEL_API_KEY SCISPOT_MODEL_NAME
@@ -31,10 +32,12 @@ export N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
 
 case "${1:-}" in
   setup)
-    "$SCISPOT_N8N_BIN" import:workflow --input=workflows/errors.json
-    "$SCISPOT_N8N_BIN" import:workflow --input=workflows/intake.json
-    "$SCISPOT_N8N_BIN" publish:workflow --id=ScispotErrors01
-    "$SCISPOT_N8N_BIN" publish:workflow --id=ScispotBooking1
+    for workflow in errors intake crm-health lead-attribution; do
+      "$SCISPOT_N8N_BIN" import:workflow --input="workflows/${workflow}.json"
+    done
+    for workflow_id in ScispotErrors01 ScispotBooking1 ScispotHealth01 ScispotAttrib01; do
+      "$SCISPOT_N8N_BIN" publish:workflow --id="$workflow_id"
+    done
     ;;
   start)
     : "${SCISPOT_HUBSPOT_TOKEN:?Set SCISPOT_HUBSPOT_TOKEN}"

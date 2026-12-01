@@ -1,0 +1,1353 @@
+{
+  "id": "ScispotHealth01",
+  "name": "Scispot sample | CRM health check and repair",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "scispot-crm-health",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "59e88b12-555d-4aba-ab52-9d8ce241ed65",
+      "name": "Health webhook",
+      "webhookId": "6bbf456c-67f7-469e-a1b3-4470c8813624"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "27f68b3f-b467-4c35-a7dc-477fd0692dd0",
+              "leftValue": "={{ Boolean($env.SCISPOT_WEBHOOK_TOKEN && $json.headers['x-scispot-demo-token'] === $env.SCISPOT_WEBHOOK_TOKEN) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        248,
+        0
+      ],
+      "id": "db5c1689-a606-4455-a75c-b7b529285cdc",
+      "name": "Authorized?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'Unauthorized.' } }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        496,
+        180
+      ],
+      "id": "c4459199-da39-45e4-abf7-7a0c75cd8739",
+      "name": "Unauthorized"
+    },
+    {
+      "parameters": {
+        "jsCode": "function parseHealthRequest(body) {\n  if (!body || typeof body !== 'object' || Array.isArray(body)) {\n    return { valid: false, error: 'Expected a JSON request object.' };\n  }\n  const { mode, source, staleAfterMinutes = 15 } = body;\n  if (!['audit', 'repair'].includes(mode)) return { valid: false, error: 'Mode must be audit or repair.' };\n  if (typeof source !== 'string' || !/^health_demo_[a-f0-9]{12}$/.test(source)) {\n    return { valid: false, error: 'Use a synthetic health demo source.' };\n  }\n  if (!Number.isInteger(staleAfterMinutes) || staleAfterMinutes < 0 || staleAfterMinutes > 10080) {\n    return { valid: false, error: 'The stale cutoff must be an integer from 0 to 10080 minutes.' };\n  }\n  return { valid: true, mode, source, staleAfterMinutes };\n}\n\nreturn [{ json: parseHealthRequest($input.first().json.body) }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        0
+      ],
+      "id": "d9f9d3fe-b44a-4eec-aaa0-50215a8dd264",
+      "name": "Validate health request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f58d52cb-2258-4267-ab94-c762b3dce435",
+              "leftValue": "={{ Boolean($json.valid) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        744,
+        0
+      ],
+      "id": "d7fec2b1-b1c9-4a6d-a922-8231f13704ad",
+      "name": "Valid request?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: $json.error } }}",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        992,
+        180
+      ],
+      "id": "41c92871-8790-4a98-ada1-cac0e62e351c",
+      "name": "Invalid request"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.SCISPOT_HUBSPOT_BASE_URL || 'https://api.hubapi.com').replace(/\\/$/, '') + '/account-info/v3/details' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.SCISPOT_HUBSPOT_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 12000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        992,
+        0
+      ],
+      "id": "b4233a05-56f2-45e3-a580-ae15d5f40335",
+      "name": "Read HubSpot account identity"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8a371a60-dcd5-4423-a188-a498637aabf4",
+              "leftValue": "={{ Boolean($json.statusCode === 200 && String($json.body?.accountType).toUpperCase() === 'DEVELOPER_TEST' && /^\\d+$/.test(String($env.SCISPOT_HUBSPOT_TEST_PORTAL_ID || '')) && String($json.body?.portalId) === String($env.SCISPOT_HUBSPOT_TEST_PORTAL_ID) && /^\\d+$/.test(String($env.SCISPOT_HUBSPOT_PIPELINE_ID || ''))) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1240,
+        0
+      ],
+      "id": "309bfedf-b647-462f-a0cf-6c304fee6d0e",
+      "name": "Expected test account?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'Configure the expected HubSpot developer test account and demo pipeline.' } }}",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1488,
+        180
+      ],
+      "id": "1ef7977f-0c9b-4ff8-a665-d904dc9a2f21",
+      "name": "Sandbox configuration refused"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.SCISPOT_HUBSPOT_BASE_URL || 'https://api.hubapi.com').replace(/\\/$/, '') + '/crm/v3/objects/deals/search' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.SCISPOT_HUBSPOT_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(({\n    limit: 25, properties: [\"pipeline\",\"scispot_booking_source\",\"scispot_booking_id\",\"scispot_booking_email\",\"scispot_intake_status\",\"createdate\"], filterGroups: [{ filters: [\n      { propertyName: 'pipeline', operator: 'EQ', value: String($env.SCISPOT_HUBSPOT_PIPELINE_ID) },\n      { propertyName: 'scispot_booking_source', operator: 'EQ', value: $(\"Validate health request\").first().json.source }\n    ] }]\n  })) }}",
+        "options": {
+          "timeout": 12000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1488,
+        0
+      ],
+      "id": "c0f512ed-fa7e-4749-aaad-485e8f86973e",
+      "name": "Find scoped deals"
+    },
+    {
+      "parameters": {
+        "jsCode": "function readHealthPage(response, label, limit) {\n  const { statusCode, body } = response;\n  if (statusCode !== 200 || !Array.isArray(body?.results) ||\n      !Number.isInteger(body.total) || body.total < body.results.length) {\n    throw new Error(`HubSpot could not read the ${label} search page.`);\n  }\n  return { rows: body.results, overflow: Boolean(body.paging?.next) || body.total > limit || body.results.length < body.total };\n}\n\nfunction healthEmail(value) {\n  if (typeof value !== 'string') return null;\n  const email = value.trim().toLowerCase();\n  return /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@example\\.com$/.test(email) ? email : null;\n}\n\n\nconst { rows, overflow } = readHealthPage($input.first().json, 'deal', 25);\nconst emails = [...new Set(rows.filter((row) => row.properties?.scispot_intake_status === 'ready')\n  .map((row) => healthEmail(row.properties.scispot_booking_email)).filter(Boolean))];\nreturn [{ json: { deals: rows, emails, overflow } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1736,
+        0
+      ],
+      "id": "dc82fbb6-58c4-4ddc-a861-907e8deaf6e5",
+      "name": "Prepare scoped records"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0e31d3f7-152f-4106-af93-d5cbfb1f0065",
+              "leftValue": "={{ Boolean(!$json.overflow) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1984,
+        0
+      ],
+      "id": "03af10b4-4533-4cdc-adc4-7daf1c9ee1dd",
+      "name": "Scope complete?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'This demo scans at most 25 deals per source. No repair ran.' } }}",
+        "options": {
+          "responseCode": 422,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2232,
+        360
+      ],
+      "id": "5108bc65-d7a1-46f1-a1b2-f844e79740b9",
+      "name": "Scope exceeds limit"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "68aa1fd7-6cb4-4241-a875-089ef026360d",
+              "leftValue": "={{ Boolean($json.deals.length > 0) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2232,
+        0
+      ],
+      "id": "d38e3638-3d56-4e8a-a905-1cbc973a9ac2",
+      "name": "Any deals?"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [...new Set($(\"Prepare scoped records\").first().json.deals.map(({ id }) => id))].map((dealId) => ({ json: { dealId } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2480,
+        0
+      ],
+      "id": "ff5306cd-e213-4b63-acef-cc0d7026a4b2",
+      "name": "List existing deal IDs"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.SCISPOT_HUBSPOT_BASE_URL || 'https://api.hubapi.com').replace(/\\/$/, '') + '/crm/v4/objects/deals/' + encodeURIComponent($json.dealId) + '/associations/contacts' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.SCISPOT_HUBSPOT_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 12000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2728,
+        0
+      ],
+      "id": "88e81843-db99-498c-a9ca-ba12c5a32ab1",
+      "name": "Get existing associations in HubSpot"
+    },
+    {
+      "parameters": {
+        "jsCode": "function assembleHealthAssociations(replies, dealIds) {\n  if (replies.length !== dealIds.length) throw new Error('HubSpot association responses do not match the requested deals.');\n  const seen = new Set();\n  const results = replies.map((reply, index) => {\n    const paired = Array.isArray(reply.pairedItem) ? reply.pairedItem[0] : reply.pairedItem;\n    const id = dealIds[paired?.item ?? index];\n    const { statusCode, body } = reply.json;\n    if (!id || seen.has(id) || statusCode !== 200 || !Array.isArray(body?.results)) {\n      throw new Error('HubSpot could not confirm a complete association response for a requested deal.');\n    }\n    seen.add(id);\n    return { from: { id }, to: body.results, paging: body.paging };\n  });\n  return { results };\n}\n\nreturn [{ json: assembleHealthAssociations($input.all(), $(\"List existing deal IDs\").all().map((item) => item.json.dealId)) }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2976,
+        0
+      ],
+      "id": "2203030d-946b-4d21-a768-913df62fe1f3",
+      "name": "Collect existing association results"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a31d685f-7ee3-4062-ac10-ddb019f28077",
+              "leftValue": "={{ Boolean($(\"Prepare scoped records\").first().json.emails.length > 0) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3224,
+        0
+      ],
+      "id": "b83861f5-bef1-456a-ac25-a4080d603387",
+      "name": "Any matchable emails?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.SCISPOT_HUBSPOT_BASE_URL || 'https://api.hubapi.com').replace(/\\/$/, '') + '/crm/v3/objects/contacts/search' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.SCISPOT_HUBSPOT_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(({ limit: 100, properties: ['email'], filterGroups: [{\n      filters: [{ propertyName: 'email', operator: 'IN', values: $(\"Prepare scoped records\").first().json.emails }]\n    }] })) }}",
+        "options": {
+          "timeout": 12000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3472,
+        0
+      ],
+      "id": "f0ef336f-c94a-45c9-a112-1e9610e73101",
+      "name": "Find exact contact matches"
+    },
+    {
+      "parameters": {
+        "jsCode": "function readHealthPage(response, label, limit) {\n  const { statusCode, body } = response;\n  if (statusCode !== 200 || !Array.isArray(body?.results) ||\n      !Number.isInteger(body.total) || body.total < body.results.length) {\n    throw new Error(`HubSpot could not read the ${label} search page.`);\n  }\n  return { rows: body.results, overflow: Boolean(body.paging?.next) || body.total > limit || body.results.length < body.total };\n}\n\nfunction healthEmail(value) {\n  if (typeof value !== 'string') return null;\n  const email = value.trim().toLowerCase();\n  return /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@example\\.com$/.test(email) ? email : null;\n}\n\nfunction healthContactMatches(body) {\n  const matched = new Map();\n  for (const { id, properties, archived } of body.results) {\n    const email = healthEmail(properties?.email);\n    if (!email || archived || !/^\\d+$/.test(String(id ?? ''))) continue;\n    if (!matched.has(email)) matched.set(email, new Set());\n    matched.get(email).add(String(id));\n  }\n  return matched;\n}\n\nfunction healthLinks(body) {\n  const links = new Map();\n  for (const row of body.results) {\n    const id = String(row.from?.id ?? '');\n    if (!/^\\d+$/.test(id) || !Array.isArray(row.to) || links.has(id)) throw new Error('Invalid HubSpot association response.');\n    const contacts = row.to.map((item) => String(item.toObjectId ?? ''));\n    if (contacts.some((id) => !/^\\d+$/.test(id))) throw new Error('Invalid HubSpot contact association.');\n    links.set(id, { contacts: new Set(contacts), complete: !row.paging?.next });\n  }\n  return links;\n}\n\nfunction planHealth(deals, links, contacts, { mode, source, staleAfterMinutes }, now = Date.now()) {\n  const cutoff = now - staleAfterMinutes * 60_000;\n  const linksByDeal = healthLinks(links);\n  const matchesByEmail = healthContactMatches(contacts);\n  const counts = { healthy: 0, pending: 0, stalledPending: 0, repairable: 0, manualReview: 0, applied: 0 };\n  const findings = [];\n  const candidates = [];\n  for (const { id, properties } of deals) {\n    const dealId = String(id ?? '');\n    if (!/^\\d+$/.test(dealId) || properties?.scispot_booking_source !== source || !/^\\d+$/.test(properties?.pipeline ?? '')) {\n      throw new Error('HubSpot search returned a deal outside the requested demo scope.');\n    }\n\n    const rawBookingId = properties.scispot_booking_id;\n    const bookingId = /^[a-zA-Z0-9_-]{8,80}$/.test(rawBookingId ?? '') ? rawBookingId : null;\n    const finding = { dealId, bookingId, state: null, action: 'none' };\n    findings.push(finding);\n    function review(state) {\n      finding.state = state;\n      finding.action = 'manual_review';\n      counts.manualReview += 1;\n    }\n\n    if (!bookingId) {\n      review('unusable_booking_id');\n      continue;\n    }\n    const status = properties.scispot_intake_status;\n    if (status === 'pending') {\n      const value = properties.createdate ?? '';\n      const created = /^\\d+$/.test(value) ? Number(value) : Date.parse(value);\n      if (!Number.isFinite(created) || created > now) {\n        review('unusable_pending_timestamp');\n      } else if (created <= cutoff) {\n        finding.state = 'stalled_pending';\n        finding.action = 'manual_review';\n        counts.stalledPending += 1;\n      } else {\n        finding.state = 'pending';\n        counts.pending += 1;\n      }\n      continue;\n    }\n    if (status !== 'ready') {\n      review('unknown_intake_status');\n      continue;\n    }\n\n    const email = healthEmail(properties.scispot_booking_email);\n    const association = linksByDeal.get(dealId);\n    if (!email || association?.complete === false) {\n      review(email ? 'incomplete_contact_links' : 'unusable_booking_email');\n      continue;\n    }\n    const matches = matchesByEmail.get(email);\n    if (matches?.size !== 1) {\n      review(matches?.size > 1 ? 'ambiguous_contact_match' : 'no_exact_contact_match');\n      continue;\n    }\n    const [contactId] = matches;\n    const associated = association?.contacts;\n    if (!associated?.size) {\n      finding.state = 'missing_contact_link';\n      finding.action = 'eligible';\n      counts.repairable += 1;\n      candidates.push({ dealId, contactId, bookingId, email, source, pipeline: properties.pipeline });\n    } else if (associated.size === 1 && associated.has(contactId)) {\n      finding.state = 'healthy';\n      counts.healthy += 1;\n    } else {\n      review('conflicting_contact_link');\n    }\n  }\n  return { report: { mode, source, scanned: findings.length, counts, findings }, candidates };\n}\n\n\nconst { deals, emails } = $(\"Prepare scoped records\").first().json;\nconst links = deals.length ? $(\"Collect existing association results\").first().json : { results: [] };\nconst contacts = emails.length ? readHealthPage($input.first().json, 'contact', 100) : { rows: [] };\nif (contacts.overflow) throw new Error('Contact search returned an incomplete page.');\nreturn [{ json: planHealth(deals, links, { results: contacts.rows }, $(\"Validate health request\").first().json) }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3720,
+        0
+      ],
+      "id": "9076af84-6b44-4012-a191-92e4128777cd",
+      "name": "Classify CRM records"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2b4ed6fb-a3a9-47c3-a89b-36fe281bfb86",
+              "leftValue": "={{ Boolean($json.report.mode === 'repair' && $json.candidates.length > 0) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3968,
+        0
+      ],
+      "id": "821e65ec-fe74-495e-a549-84a4e0f05dc4",
+      "name": "Repair requested and eligible?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.SCISPOT_HUBSPOT_BASE_URL || 'https://api.hubapi.com').replace(/\\/$/, '') + '/crm/v3/objects/deals/batch/read' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.SCISPOT_HUBSPOT_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(({ properties: [\"pipeline\",\"scispot_booking_source\",\"scispot_booking_id\",\"scispot_booking_email\",\"scispot_intake_status\",\"createdate\"], inputs: $(\"Classify CRM records\").first().json.candidates.map(({ dealId }) => ({ id: dealId })) })) }}",
+        "options": {
+          "timeout": 12000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4216,
+        0
+      ],
+      "id": "59983c3a-d8e8-4d84-aeaf-21be9651bfe3",
+      "name": "Reread candidate deals"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.SCISPOT_HUBSPOT_BASE_URL || 'https://api.hubapi.com').replace(/\\/$/, '') + '/crm/v3/objects/contacts/batch/read' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.SCISPOT_HUBSPOT_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(({ properties: ['email'], inputs: [...new Set($(\"Classify CRM records\").first().json.candidates.map(({ contactId }) => contactId))].map((id) => ({ id })) })) }}",
+        "options": {
+          "timeout": 12000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4464,
+        0
+      ],
+      "id": "edcaa5a8-7b2f-4702-ac43-73b747819641",
+      "name": "Reread bound contact records"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [...new Set($(\"Classify CRM records\").first().json.candidates.map(({ dealId }) => dealId))].map((dealId) => ({ json: { dealId } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4712,
+        0
+      ],
+      "id": "e99a9fc1-da50-499b-acc6-26ca881b5030",
+      "name": "List current deal IDs"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.SCISPOT_HUBSPOT_BASE_URL || 'https://api.hubapi.com').replace(/\\/$/, '') + '/crm/v4/objects/deals/' + encodeURIComponent($json.dealId) + '/associations/contacts' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.SCISPOT_HUBSPOT_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 12000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4960,
+        0
+      ],
+      "id": "18f60da1-1516-4c2e-a90a-bcd1c578872f",
+      "name": "Get current associations in HubSpot"
+    },
+    {
+      "parameters": {
+        "jsCode": "function assembleHealthAssociations(replies, dealIds) {\n  if (replies.length !== dealIds.length) throw new Error('HubSpot association responses do not match the requested deals.');\n  const seen = new Set();\n  const results = replies.map((reply, index) => {\n    const paired = Array.isArray(reply.pairedItem) ? reply.pairedItem[0] : reply.pairedItem;\n    const id = dealIds[paired?.item ?? index];\n    const { statusCode, body } = reply.json;\n    if (!id || seen.has(id) || statusCode !== 200 || !Array.isArray(body?.results)) {\n      throw new Error('HubSpot could not confirm a complete association response for a requested deal.');\n    }\n    seen.add(id);\n    return { from: { id }, to: body.results, paging: body.paging };\n  });\n  return { results };\n}\n\nreturn [{ json: assembleHealthAssociations($input.all(), $(\"List current deal IDs\").all().map((item) => item.json.dealId)) }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5208,
+        0
+      ],
+      "id": "1d074bb1-b557-4d1b-a91e-b39b06180370",
+      "name": "Collect current association results"
+    },
+    {
+      "parameters": {
+        "jsCode": "function readHealthBatch(response, label) {\n  const { statusCode, body } = response;\n  if (statusCode !== 200 || !Array.isArray(body?.results) ||\n      (body.status != null && body.status !== 'COMPLETE') || body.numErrors > 0 || body.errors?.length) {\n    throw new Error(`HubSpot could not read the complete ${label} batch.`);\n  }\n  return body;\n}\n\nfunction healthEmail(value) {\n  if (typeof value !== 'string') return null;\n  const email = value.trim().toLowerCase();\n  return /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@example\\.com$/.test(email) ? email : null;\n}\n\nfunction healthContactMatches(body) {\n  const matched = new Map();\n  for (const { id, properties, archived } of body.results) {\n    const email = healthEmail(properties?.email);\n    if (!email || archived || !/^\\d+$/.test(String(id ?? ''))) continue;\n    if (!matched.has(email)) matched.set(email, new Set());\n    matched.get(email).add(String(id));\n  }\n  return matched;\n}\n\nfunction healthLinks(body) {\n  const links = new Map();\n  for (const row of body.results) {\n    const id = String(row.from?.id ?? '');\n    if (!/^\\d+$/.test(id) || !Array.isArray(row.to) || links.has(id)) throw new Error('Invalid HubSpot association response.');\n    const contacts = row.to.map((item) => String(item.toObjectId ?? ''));\n    if (contacts.some((id) => !/^\\d+$/.test(id))) throw new Error('Invalid HubSpot contact association.');\n    links.set(id, { contacts: new Set(contacts), complete: !row.paging?.next });\n  }\n  return links;\n}\n\nfunction recheckHealthRepairs(candidates, deals, links, contacts) {\n  const dealsById = new Map(deals.results.map((record) => [String(record.id), record]));\n  const linksByDeal = healthLinks(links);\n  const matchesByEmail = healthContactMatches(contacts);\n  const eligible = [];\n  const skipped = [];\n  for (const candidate of candidates) {\n    const deal = dealsById.get(candidate.dealId);\n    const props = deal?.properties;\n    const association = linksByDeal.get(candidate.dealId);\n    const matches = matchesByEmail.get(candidate.email);\n    if (deal && !deal.archived && props?.scispot_intake_status === 'ready' &&\n        props.pipeline === candidate.pipeline && props.scispot_booking_source === candidate.source &&\n        props.scispot_booking_id === candidate.bookingId && healthEmail(props.scispot_booking_email) === candidate.email &&\n        matches?.size === 1 && matches.has(candidate.contactId) &&\n        association?.complete !== false && !association?.contacts.size) {\n      eligible.push(candidate);\n    } else {\n      skipped.push(candidate.dealId);\n    }\n  }\n  return { eligible, skipped };\n}\n\n\nreturn [{ json: recheckHealthRepairs(\n  $(\"Classify CRM records\").first().json.candidates,\n  readHealthBatch($(\"Reread candidate deals\").first().json, 'deal'),\n  $input.first().json,\n  readHealthBatch($(\"Reread bound contact records\").first().json, 'contact')\n) }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5456,
+        0
+      ],
+      "id": "6f6b1eb0-521d-40c8-a212-4f38e9073fe5",
+      "name": "Recheck planned repairs"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "75f24114-c9d4-4cb9-a777-1e77903881a9",
+              "leftValue": "={{ Boolean($json.eligible.length > 0) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5704,
+        0
+      ],
+      "id": "4b8f48bf-c8a3-469e-a65a-b560e5d710d8",
+      "name": "Still safe to repair?"
+    },
+    {
+      "parameters": {
+        "jsCode": "function healthLinks(body) {\n  const links = new Map();\n  for (const row of body.results) {\n    const id = String(row.from?.id ?? '');\n    if (!/^\\d+$/.test(id) || !Array.isArray(row.to) || links.has(id)) throw new Error('Invalid HubSpot association response.');\n    const contacts = row.to.map((item) => String(item.toObjectId ?? ''));\n    if (contacts.some((id) => !/^\\d+$/.test(id))) throw new Error('Invalid HubSpot contact association.');\n    links.set(id, { contacts: new Set(contacts), complete: !row.paging?.next });\n  }\n  return links;\n}\n\nfunction finalizeHealthReport(report, recheck, verifiedLinks) {\n  const applied = new Set();\n  const unresolved = new Set();\n  if (verifiedLinks) {\n    const verifiedByDeal = healthLinks(verifiedLinks);\n    for (const { dealId, contactId } of recheck.eligible) {\n      const actual = verifiedByDeal.get(dealId);\n      if (actual?.complete && actual.contacts.size === 1 && actual.contacts.has(contactId)) {\n        applied.add(dealId);\n      } else {\n        unresolved.add(dealId);\n      }\n    }\n  }\n  const skipped = new Set(recheck.skipped);\n  return {\n    ...report,\n    counts: { ...report.counts, applied: applied.size },\n    findings: report.findings.map((finding) => ({\n      ...finding,\n      action: applied.has(finding.dealId) ? 'repaired'\n        : skipped.has(finding.dealId) ? 'skipped_changed'\n          : unresolved.has(finding.dealId) ? 'unconfirmed' : finding.action,\n    })),\n  };\n}\n\nreturn [{ json: { report: finalizeHealthReport($(\"Classify CRM records\").first().json.report, $input.first().json) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5952,
+        180
+      ],
+      "id": "3deda0d1-a0a7-48b1-ae01-35bd350021d0",
+      "name": "Report changed records"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.SCISPOT_HUBSPOT_BASE_URL || 'https://api.hubapi.com').replace(/\\/$/, '') + '/crm/v4/associations/deals/contacts/batch/associate/default' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.SCISPOT_HUBSPOT_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(({ inputs: $(\"Recheck planned repairs\").first().json.eligible.map(({ dealId, contactId }) => ({\n      from: { id: dealId }, to: { id: contactId }\n    })) })) }}",
+        "options": {
+          "timeout": 12000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5952,
+        0
+      ],
+      "id": "5d867d3a-50d0-4129-a3cf-87a1ed709fad",
+      "name": "Add only missing contact links"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst { statusCode } = $input.first().json;\nif (![200, 201, 207].includes(statusCode)) {\n  throw new Error('HubSpot did not accept the association repair.');\n}\nreturn [{ json: { accepted: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6448,
+        0
+      ],
+      "id": "5ebb6fa9-01d4-4cad-a7cb-ba240891c61a",
+      "name": "Check repair API response"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [...new Set($(\"Recheck planned repairs\").first().json.eligible.map(({ dealId }) => dealId))].map((dealId) => ({ json: { dealId } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6696,
+        0
+      ],
+      "id": "ecf2f8f9-e674-400f-a5de-bee41b2e79a3",
+      "name": "List repaired deal IDs"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.SCISPOT_HUBSPOT_BASE_URL || 'https://api.hubapi.com').replace(/\\/$/, '') + '/crm/v4/objects/deals/' + encodeURIComponent($json.dealId) + '/associations/contacts' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.SCISPOT_HUBSPOT_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 12000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6944,
+        0
+      ],
+      "id": "d7a59aaa-98fd-40fc-a06c-b84237686847",
+      "name": "Get repaired associations in HubSpot"
+    },
+    {
+      "parameters": {
+        "jsCode": "function assembleHealthAssociations(replies, dealIds) {\n  if (replies.length !== dealIds.length) throw new Error('HubSpot association responses do not match the requested deals.');\n  const seen = new Set();\n  const results = replies.map((reply, index) => {\n    const paired = Array.isArray(reply.pairedItem) ? reply.pairedItem[0] : reply.pairedItem;\n    const id = dealIds[paired?.item ?? index];\n    const { statusCode, body } = reply.json;\n    if (!id || seen.has(id) || statusCode !== 200 || !Array.isArray(body?.results)) {\n      throw new Error('HubSpot could not confirm a complete association response for a requested deal.');\n    }\n    seen.add(id);\n    return { from: { id }, to: body.results, paging: body.paging };\n  });\n  return { results };\n}\n\nreturn [{ json: assembleHealthAssociations($input.all(), $(\"List repaired deal IDs\").all().map((item) => item.json.dealId)) }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7192,
+        0
+      ],
+      "id": "fd72a92a-8918-40dc-a34d-1469e7adb704",
+      "name": "Collect repaired association results"
+    },
+    {
+      "parameters": {
+        "jsCode": "function healthLinks(body) {\n  const links = new Map();\n  for (const row of body.results) {\n    const id = String(row.from?.id ?? '');\n    if (!/^\\d+$/.test(id) || !Array.isArray(row.to) || links.has(id)) throw new Error('Invalid HubSpot association response.');\n    const contacts = row.to.map((item) => String(item.toObjectId ?? ''));\n    if (contacts.some((id) => !/^\\d+$/.test(id))) throw new Error('Invalid HubSpot contact association.');\n    links.set(id, { contacts: new Set(contacts), complete: !row.paging?.next });\n  }\n  return links;\n}\n\nfunction finalizeHealthReport(report, recheck, verifiedLinks) {\n  const applied = new Set();\n  const unresolved = new Set();\n  if (verifiedLinks) {\n    const verifiedByDeal = healthLinks(verifiedLinks);\n    for (const { dealId, contactId } of recheck.eligible) {\n      const actual = verifiedByDeal.get(dealId);\n      if (actual?.complete && actual.contacts.size === 1 && actual.contacts.has(contactId)) {\n        applied.add(dealId);\n      } else {\n        unresolved.add(dealId);\n      }\n    }\n  }\n  const skipped = new Set(recheck.skipped);\n  return {\n    ...report,\n    counts: { ...report.counts, applied: applied.size },\n    findings: report.findings.map((finding) => ({\n      ...finding,\n      action: applied.has(finding.dealId) ? 'repaired'\n        : skipped.has(finding.dealId) ? 'skipped_changed'\n          : unresolved.has(finding.dealId) ? 'unconfirmed' : finding.action,\n    })),\n  };\n}\n\n\nconst links = $input.first().json;\nreturn [{ json: { report: finalizeHealthReport($(\"Classify CRM records\").first().json.report, $(\"Recheck planned repairs\").first().json, links) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7440,
+        0
+      ],
+      "id": "2abb014c-d1e5-4b1e-a2d7-9ab8b6aae59b",
+      "name": "Report verified repairs"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.report }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        7688,
+        180
+      ],
+      "id": "e6fd8ccb-0108-4b2d-ac18-8f32c845dc74",
+      "name": "Return health report"
+    }
+  ],
+  "connections": {
+    "List existing deal IDs": {
+      "main": [
+        [
+          {
+            "node": "Get existing associations in HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get existing associations in HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Collect existing association results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List current deal IDs": {
+      "main": [
+        [
+          {
+            "node": "Get current associations in HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get current associations in HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Collect current association results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List repaired deal IDs": {
+      "main": [
+        [
+          {
+            "node": "Get repaired associations in HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get repaired associations in HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Collect repaired association results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Health webhook": {
+      "main": [
+        [
+          {
+            "node": "Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Validate health request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate health request": {
+      "main": [
+        [
+          {
+            "node": "Valid request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid request?": {
+      "main": [
+        [
+          {
+            "node": "Read HubSpot account identity",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read HubSpot account identity": {
+      "main": [
+        [
+          {
+            "node": "Expected test account?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expected test account?": {
+      "main": [
+        [
+          {
+            "node": "Find scoped deals",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sandbox configuration refused",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find scoped deals": {
+      "main": [
+        [
+          {
+            "node": "Prepare scoped records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare scoped records": {
+      "main": [
+        [
+          {
+            "node": "Scope complete?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scope complete?": {
+      "main": [
+        [
+          {
+            "node": "Any deals?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Scope exceeds limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any deals?": {
+      "main": [
+        [
+          {
+            "node": "List existing deal IDs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify CRM records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect existing association results": {
+      "main": [
+        [
+          {
+            "node": "Any matchable emails?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any matchable emails?": {
+      "main": [
+        [
+          {
+            "node": "Find exact contact matches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify CRM records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find exact contact matches": {
+      "main": [
+        [
+          {
+            "node": "Classify CRM records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify CRM records": {
+      "main": [
+        [
+          {
+            "node": "Repair requested and eligible?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repair requested and eligible?": {
+      "main": [
+        [
+          {
+            "node": "Reread candidate deals",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return health report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reread candidate deals": {
+      "main": [
+        [
+          {
+            "node": "Reread bound contact records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reread bound contact records": {
+      "main": [
+        [
+          {
+            "node": "List current deal IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect current association results": {
+      "main": [
+        [
+          {
+            "node": "Recheck planned repairs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck planned repairs": {
+      "main": [
+        [
+          {
+            "node": "Still safe to repair?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still safe to repair?": {
+      "main": [
+        [
+          {
+            "node": "Add only missing contact links",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report changed records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report changed records": {
+      "main": [
+        [
+          {
+            "node": "Return health report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add only missing contact links": {
+      "main": [
+        [
+          {
+            "node": "Check repair API response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check repair API response": {
+      "main": [
+        [
+          {
+            "node": "List repaired deal IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect repaired association results": {
+      "main": [
+        [
+          {
+            "node": "Report verified repairs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report verified repairs": {
+      "main": [
+        [
+          {
+            "node": "Return health report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  }
+}

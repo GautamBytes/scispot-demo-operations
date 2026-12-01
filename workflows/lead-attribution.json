@@ -1,0 +1,704 @@
+{
+  "id": "ScispotAttrib01",
+  "name": "Scispot sample | Lead attribution",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "scispot-lead-attribution",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "94e24c17-0507-493c-a9d3-328ef5a04acb",
+      "name": "Attribution webhook",
+      "webhookId": "b8583903-1872-4ea4-a964-2cded6c301ef"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "27f68b3f-b467-4c35-a7dc-477fd0692dd0",
+              "leftValue": "={{ Boolean($env.SCISPOT_WEBHOOK_TOKEN && $json.headers['x-scispot-demo-token'] === $env.SCISPOT_WEBHOOK_TOKEN) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        248,
+        0
+      ],
+      "id": "801a3dba-01f9-415e-abe4-4587de34d18c",
+      "name": "Authorized?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'Unauthorized.' } }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        496,
+        180
+      ],
+      "id": "fc6108e5-af8f-4957-a88d-c641906d6a9f",
+      "name": "Unauthorized"
+    },
+    {
+      "parameters": {
+        "jsCode": "function parseAttribution(input) {\n  if (!input || typeof input !== 'object' || Array.isArray(input)) {\n    return { ok: false, error: 'Send a JSON attribution object.' };\n  }\n  const { bookingId, source, touches } = input;\n  if (typeof bookingId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{7,79}$/.test(bookingId) ||\n      typeof source !== 'string' || !/^attribution_demo_[a-f0-9]{12}$/.test(source)) {\n    return { ok: false, error: 'Use a valid booking ID and attribution demo source.' };\n  }\n  if (!Array.isArray(touches) || touches.length < 2 || touches.length > 25) {\n    return { ok: false, error: 'Send 2 to 25 visit and booking touches.' };\n  }\n\n  const pageSources = { '/': 'direct', '/all-integrations': 'integration_directory', '/demo-request': 'demo_page' };\n  const availableSources = ['integration_directory', 'demo_page', 'direct'];\n  let previousTime = -Infinity;\n  for (const [index, touch] of touches.entries()) {\n    const last = index === touches.length - 1;\n    if (!touch || typeof touch.path !== 'string' || !Object.hasOwn(pageSources, touch.path) ||\n        touch.kind !== (last ? 'booking' : 'visit') || (last && touch.path !== '/demo-request') ||\n        (touch.utmSource !== undefined && !availableSources.includes(touch.utmSource))) {\n      return { ok: false, error: 'Use known demo visits followed by one booking touch.' };\n    }\n    const timestamp = touch.at;\n    const time = typeof timestamp === 'string' ? Date.parse(timestamp) : NaN;\n    if (!Number.isFinite(time) ||\n        !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(timestamp) ||\n        new Date(time).toISOString() !== timestamp.replace(/(?<=:\\d{2})Z$/, '.000Z') ||\n        time < previousTime) {\n      return { ok: false, error: 'Use real UTC timestamps in chronological order.' };\n    }\n    previousTime = time;\n  }\n\n  const first = touches[0];\n  const last = touches.at(-1);\n  return {\n    ok: true,\n    attribution: {\n      bookingId,\n      source,\n      firstTouchSource: first.utmSource ?? pageSources[first.path],\n      bookingTouchSource: last.utmSource ?? 'direct',\n    },\n  };\n}\n\nreturn [{ json: parseAttribution($input.first().json.body) }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        0
+      ],
+      "id": "72b210db-2b80-424e-aef9-284de78a6dff",
+      "name": "Validate touch trail"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b8ed05c3-debd-48f6-a7d4-1af324af28d1",
+              "leftValue": "={{ Boolean($json.ok) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        744,
+        0
+      ],
+      "id": "e746d6d7-1af3-47a9-afe9-71890169eb92",
+      "name": "Valid trail?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: $json.error } }}",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        992,
+        180
+      ],
+      "id": "c5d5349b-fad9-4a9a-a313-17a09f1aa47c",
+      "name": "Invalid trail"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.SCISPOT_HUBSPOT_BASE_URL || 'https://api.hubapi.com').replace(/\\/$/, '') + '/crm/v3/objects/deals/' + encodeURIComponent($(\"Validate touch trail\").first().json.attribution.bookingId) + '?idProperty=scispot_booking_id&properties=pipeline,scispot_booking_id,scispot_booking_source,scispot_intake_status,scispot_first_touch_source,scispot_booking_touch_source' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.SCISPOT_HUBSPOT_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 12000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        992,
+        0
+      ],
+      "id": "01343cb5-604a-4420-a33d-fa00abb2d7a9",
+      "name": "Read booked deal"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "47c85766-58db-4eba-a57e-538357338761",
+              "leftValue": "={{ Boolean($json.statusCode !== 200 || ($env.SCISPOT_HUBSPOT_PIPELINE_ID && $json.body?.properties?.pipeline === $env.SCISPOT_HUBSPOT_PIPELINE_ID)) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1240,
+        0
+      ],
+      "id": "237aa1fa-f9a5-4a8c-a38d-1b3585cde48d",
+      "name": "In demo pipeline?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'No deal matched this attribution demo booking.' } }}",
+        "options": {
+          "responseCode": 404,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1488,
+        -180
+      ],
+      "id": "7e5bbd4b-317e-4a5f-aaea-68ca61f89ac1",
+      "name": "Outside demo pipeline"
+    },
+    {
+      "parameters": {
+        "jsCode": "function requireHubSpotStatus(result, allowed, operation, bookingId) {\n  if (!allowed.includes(result.statusCode)) {\n    const status = Number.isInteger(result.statusCode) ? result.statusCode : 'unavailable';\n    throw new Error(`[booking ${bookingId}] HubSpot ${operation} returned ${status}.`);\n  }\n  return result.body;\n}\n\nfunction planAttributionWrite(deal, attribution, pipelineId) {\n  const properties = deal?.properties;\n  if (!/^\\d+$/.test(String(deal?.id)) || !pipelineId || properties?.pipeline !== pipelineId ||\n      properties.scispot_booking_id !== attribution.bookingId || properties.scispot_booking_source !== attribution.source) {\n    return { state: 'missing', statusCode: 404, error: 'No deal matched this attribution demo booking.' };\n  }\n  if (properties.scispot_intake_status !== 'ready') {\n    return { state: 'not_ready', statusCode: 409, error: 'Complete booking intake before saving attribution.' };\n  }\n\n  const first = properties.scispot_first_touch_source;\n  const last = properties.scispot_booking_touch_source;\n  if (!first && !last) return { state: 'save', dealId: String(deal.id) };\n  if (first === attribution.firstTouchSource && last === attribution.bookingTouchSource) {\n    return { state: 'replayed', dealId: String(deal.id) };\n  }\n  return { state: 'conflict', statusCode: 409, error: 'This deal already has different or incomplete attribution.' };\n}\n\nconst request = $(\"Validate touch trail\").first().json.attribution;\nconst result = $input.first().json;\nconst deal = requireHubSpotStatus(result, [200, 404], 'attribution lookup', request.bookingId);\nreturn [{ json: planAttributionWrite(deal, request, deal?.properties?.pipeline) }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1488,
+        0
+      ],
+      "id": "ca345f7a-68fe-4b24-a3a8-5e522a8292fa",
+      "name": "Plan attribution write"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2c1cc6e9-4c7b-4ffa-a85b-e9e960fa43ad",
+              "leftValue": "={{ Boolean($json.state === 'save') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1736,
+        0
+      ],
+      "id": "de925d9f-c706-4df7-a972-26db1906e4b3",
+      "name": "Needs first write?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "49d3a9aa-ee6b-434f-abbd-b59bfd0f775d",
+              "leftValue": "={{ Boolean(String($env.N8N_CONCURRENCY_PRODUCTION_LIMIT) === '1') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1984,
+        -180
+      ],
+      "id": "4ff5d7a2-baad-4277-a5f9-9d0151457abf",
+      "name": "Serialized execution configured?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'Set the local n8n production concurrency limit to 1 before recording attribution.' } }}",
+        "options": {
+          "responseCode": 503,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2232,
+        -360
+      ],
+      "id": "4c92c538-666d-410c-ad77-756d7eff5897",
+      "name": "Attribution requires serialization"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ ($env.SCISPOT_HUBSPOT_BASE_URL || 'https://api.hubapi.com').replace(/\\/$/, '') + '/crm/v3/objects/deals/' + encodeURIComponent($(\"Plan attribution write\").first().json.dealId) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.SCISPOT_HUBSPOT_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { scispot_first_touch_source: $(\"Validate touch trail\").first().json.attribution.firstTouchSource, scispot_booking_touch_source: $(\"Validate touch trail\").first().json.attribution.bookingTouchSource } }) }}",
+        "options": {
+          "timeout": 12000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2232,
+        -180
+      ],
+      "id": "3125efcf-406a-420a-a922-5917af89bd03",
+      "name": "Write both touch sources"
+    },
+    {
+      "parameters": {
+        "jsCode": "function requireHubSpotStatus(result, allowed, operation, bookingId) {\n  if (!allowed.includes(result.statusCode)) {\n    const status = Number.isInteger(result.statusCode) ? result.statusCode : 'unavailable';\n    throw new Error(`[booking ${bookingId}] HubSpot ${operation} returned ${status}.`);\n  }\n  return result.body;\n}\n\nconst request = $(\"Validate touch trail\").first().json.attribution;\nconst result = $input.first().json;\nconst deal = requireHubSpotStatus(result, [200], 'attribution write', request.bookingId);\nif (deal?.properties?.scispot_first_touch_source !== request.firstTouchSource ||\n    deal?.properties?.scispot_booking_touch_source !== request.bookingTouchSource) {\n  throw new Error('HubSpot did not confirm both attribution values.');\n}\nreturn [{ json: { status: 'saved', dealId: String(deal.id), firstTouchSource: request.firstTouchSource, bookingTouchSource: request.bookingTouchSource } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2480,
+        -180
+      ],
+      "id": "484e49d3-e356-46b0-a1c1-d78bb9869955",
+      "name": "Confirm stored attribution"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2728,
+        -180
+      ],
+      "id": "8da8d06c-c6a1-440d-ab5c-bccb6cbe0a0e",
+      "name": "Attribution saved"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fb5121b4-cefd-467e-a8a4-f276087a9194",
+              "leftValue": "={{ Boolean($json.state === 'replayed') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1984,
+        0
+      ],
+      "id": "d27d3b1b-729d-4280-aabd-56af130140ba",
+      "name": "Identical replay?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'replayed', dealId: $json.dealId, firstTouchSource: $(\"Validate touch trail\").first().json.attribution.firstTouchSource, bookingTouchSource: $(\"Validate touch trail\").first().json.attribution.bookingTouchSource } }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2232,
+        0
+      ],
+      "id": "ecde00fb-418a-4349-a133-ee8737cdc422",
+      "name": "Attribution unchanged"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: $json.error } }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2232,
+        180
+      ],
+      "id": "e7734834-7f24-4a9d-a0ae-7b7cbdc5d03f",
+      "name": "Attribution refused"
+    }
+  ],
+  "connections": {
+    "Attribution webhook": {
+      "main": [
+        [
+          {
+            "node": "Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Validate touch trail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate touch trail": {
+      "main": [
+        [
+          {
+            "node": "Valid trail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid trail?": {
+      "main": [
+        [
+          {
+            "node": "Read booked deal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid trail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read booked deal": {
+      "main": [
+        [
+          {
+            "node": "In demo pipeline?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "In demo pipeline?": {
+      "main": [
+        [
+          {
+            "node": "Plan attribution write",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Outside demo pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan attribution write": {
+      "main": [
+        [
+          {
+            "node": "Needs first write?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs first write?": {
+      "main": [
+        [
+          {
+            "node": "Serialized execution configured?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Identical replay?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Serialized execution configured?": {
+      "main": [
+        [
+          {
+            "node": "Write both touch sources",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Attribution requires serialization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write both touch sources": {
+      "main": [
+        [
+          {
+            "node": "Confirm stored attribution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm stored attribution": {
+      "main": [
+        [
+          {
+            "node": "Attribution saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identical replay?": {
+      "main": [
+        [
+          {
+            "node": "Attribution unchanged",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Attribution refused",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  }
+}

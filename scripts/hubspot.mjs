@@ -36,6 +36,12 @@ const dealProperties = [
   dropdown('context_status', 'Demo context status', [['extracted', 'Extracted'], ['review', 'Needs review']]),
   dropdown('prep_status', 'Demo prep status', [['pending', 'Pending'], ['complete', 'Complete'], ['overdue', 'Overdue']]),
   dropdown('handoff_status', 'Demo handoff status', [['open', 'Open'], ['complete', 'Complete']]),
+  dropdown('first_touch_source', 'Demo first touch source', [
+    ['integration_directory', 'Integration directory'], ['demo_page', 'Demo page'], ['direct', 'Direct'],
+  ]),
+  dropdown('booking_touch_source', 'Demo booking touch source', [
+    ['integration_directory', 'Integration directory'], ['demo_page', 'Demo page'], ['direct', 'Direct'],
+  ]),
 ];
 
 function getOrigin(raw) {

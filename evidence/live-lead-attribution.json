@@ -1,0 +1,49 @@
+{
+  "mode": "n8n and HubSpot developer test account",
+  "startedAt": "2026-12-01T20:19:54.742Z",
+  "scope": "synthetic demo cohort",
+  "checks": [
+    "The credential belongs to the expected HubSpot developer test account.",
+    "The attribution webhook rejects unauthenticated and invalid requests.",
+    "Two concurrent submissions produce one attribution write and one replay.",
+    "Three synthetic bookings received their original and booking touch sources in HubSpot.",
+    "A later direct booking and exact replay preserve the integrations first touch and the same linked deal.",
+    "Contradictory or out-of-cohort requests leave both attribution fields intact.",
+    "Replaying attribution preserves the Qualified stage.",
+    "HubSpot search confirms two integration-origin deals with one qualified and one direct-origin deal with none qualified."
+  ],
+  "funnel": [
+    {
+      "firstTouchSource": "direct",
+      "booked": 1,
+      "qualified": 0,
+      "conversionRate": 0
+    },
+    {
+      "firstTouchSource": "integration_directory",
+      "booked": 2,
+      "qualified": 1,
+      "conversionRate": 0.5
+    }
+  ],
+  "definition": "Distinct attributed deal IDs currently in Demo booked or Qualified. Qualified is a subset of the booked denominator.",
+  "journey": {
+    "touches": [
+      {
+        "kind": "visit",
+        "path": "/all-integrations",
+        "at": "2026-12-01T17:19:55.459Z"
+      },
+      {
+        "kind": "booking",
+        "path": "/demo-request",
+        "at": "2026-12-01T20:19:55.459Z"
+      }
+    ],
+    "firstTouchSource": "integration_directory",
+    "bookingTouchSource": "direct"
+  },
+  "status": "passed",
+  "n8nVersion": "2.49.8",
+  "reportSource": "HubSpot CRM Search API scoped to a synthetic booking batch"
+}

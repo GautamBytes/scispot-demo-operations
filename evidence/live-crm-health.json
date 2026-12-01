@@ -1,0 +1,103 @@
+{
+  "mode": "n8n and HubSpot developer test account",
+  "startedAt": "2026-12-01T20:23:09.967Z",
+  "checks": [
+    "The HubSpot service key belongs to the expected Developer Test Account.",
+    "The webhook rejects an unauthenticated repair and a non-demo source.",
+    "The dry run finds one stalled booking, one repairable link, one conflict, and one healthy deal. The contact links and checked deal fields remain the same.",
+    "The repair attaches the unique matching contact. The conflicting link, all deal stages and owners, and all intake statuses stay intact.",
+    "The second repair applies zero changes. The stalled and conflicting records stay in review.",
+    "The n8n execution trace shows one association write request during repair and no write request during audit or replay."
+  ],
+  "runs": {
+    "audit": {
+      "mode": "audit",
+      "counts": {
+        "healthy": 1,
+        "pending": 0,
+        "stalledPending": 1,
+        "repairable": 1,
+        "manualReview": 1,
+        "applied": 0
+      },
+      "cases": {
+        "stalled": {
+          "state": "stalled_pending",
+          "action": "manual_review"
+        },
+        "missing": {
+          "state": "missing_contact_link",
+          "action": "eligible"
+        },
+        "conflicting": {
+          "state": "conflicting_contact_link",
+          "action": "manual_review"
+        },
+        "healthy": {
+          "state": "healthy",
+          "action": "none"
+        }
+      }
+    },
+    "repair": {
+      "mode": "repair",
+      "counts": {
+        "healthy": 1,
+        "pending": 0,
+        "stalledPending": 1,
+        "repairable": 1,
+        "manualReview": 1,
+        "applied": 1
+      },
+      "cases": {
+        "stalled": {
+          "state": "stalled_pending",
+          "action": "manual_review"
+        },
+        "missing": {
+          "state": "missing_contact_link",
+          "action": "repaired"
+        },
+        "conflicting": {
+          "state": "conflicting_contact_link",
+          "action": "manual_review"
+        },
+        "healthy": {
+          "state": "healthy",
+          "action": "none"
+        }
+      }
+    },
+    "replay": {
+      "mode": "repair",
+      "counts": {
+        "healthy": 2,
+        "pending": 0,
+        "stalledPending": 1,
+        "repairable": 0,
+        "manualReview": 1,
+        "applied": 0
+      },
+      "cases": {
+        "stalled": {
+          "state": "stalled_pending",
+          "action": "manual_review"
+        },
+        "missing": {
+          "state": "healthy",
+          "action": "none"
+        },
+        "conflicting": {
+          "state": "conflicting_contact_link",
+          "action": "manual_review"
+        },
+        "healthy": {
+          "state": "healthy",
+          "action": "none"
+        }
+      }
+    }
+  },
+  "status": "passed",
+  "n8nVersion": "2.49.8"
+}

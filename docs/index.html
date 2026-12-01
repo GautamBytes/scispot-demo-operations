@@ -3,117 +3,243 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A 92-second Scispot work sample showing n8n and HubSpot booking automation, failure recovery, and customer-success handoff.">
-  <title>Demo booking to onboarding | Scispot work sample</title>
+  <meta name="description" content="Three independent Scispot work samples in n8n and HubSpot covering demo booking, CRM health, and lead attribution.">
+  <title>Demo operations in n8n and HubSpot | Scispot work samples</title>
   <style>
     :root {
       color-scheme: dark;
-      background: #101e2b;
-      color: #f0f5f4;
+      --background: #101e2b;
+      --player: #07131d;
+      --text: #f0f5f4;
+      --muted: #b6c9ca;
+      --accent: #a6f5e2;
+      --line: #365364;
+      background: var(--background);
+      color: var(--text);
       font: 100%/1.55 system-ui, sans-serif;
     }
 
     body { margin: 0; }
 
     main {
-      width: min(100% - 2rem, 68rem);
-      margin: 0 auto;
-      padding: clamp(2rem, 7vw, 5rem) 0 3rem;
-    }
-
-    .label {
-      margin: 0 0 0.75rem;
-      color: #4ce1bb;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      max-width: 17ch;
-      margin: 0;
-      font-size: clamp(2.2rem, 6vw, 4.4rem);
-      line-height: 1.04;
-      letter-spacing: -0.055em;
-    }
-
-    .description {
-      max-width: 58ch;
-      margin: 1.1rem 0 1.8rem;
-      color: #b6c9ca;
-      font-size: clamp(1rem, 2vw, 1.15rem);
-    }
-
-    video {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 9;
-      border-radius: 0.5rem;
-      background: #07131d;
-      outline: 1px solid #365364;
-    }
-
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem 1.5rem;
-      margin: 1.35rem 0 2rem;
+      width: min(100% - 2rem, 75rem);
+      margin-inline: auto;
+      padding: clamp(2rem, 5vw, 4.5rem) 0;
     }
 
     a {
-      color: #a6f5e2;
+      color: var(--accent);
       text-underline-offset: 0.22em;
     }
 
     :focus-visible {
-      outline: 2px solid #4ce1bb;
+      outline: 2px solid var(--accent);
       outline-offset: 4px;
     }
 
+    .heading-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem 1.5rem;
+    }
+
+    .label {
+      margin: 0;
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    h1, h2 {
+      margin: 0;
+      font-weight: 650;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+
+    h1 {
+      margin-top: 0.85rem;
+      max-width: 24ch;
+      font-size: clamp(2.35rem, 5.6vw, 4.2rem);
+    }
+
+    h2 { font-size: clamp(1.55rem, 2.8vw, 2.2rem); }
+
+    .intro, .chapter p {
+      margin: 0.9rem 0 0;
+      max-width: 59ch;
+      color: var(--muted);
+    }
+
+    .chapters, .resources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem 1.25rem;
+    }
+
+    .chapters { margin-top: 1.65rem; }
+
+    .chapters a {
+      padding-block: 0.45rem;
+      font-weight: 600;
+    }
+
+    .chapter {
+      display: grid;
+      grid-template-columns: minmax(13rem, 1fr) minmax(0, 2.4fr);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        "heading video"
+        "resources video"
+        "walkthrough video";
+      gap: 1rem clamp(1.4rem, 4vw, 3.25rem);
+      align-items: start;
+      scroll-margin-block-start: 1.5rem;
+      border-top: 1px solid var(--line);
+      padding-block: clamp(1.6rem, 4vw, 2.8rem);
+    }
+
+    .chapter:first-of-type { margin-top: 1.4rem; }
+    .chapter header { grid-area: heading; }
+    .resources { grid-area: resources; }
+
+    video {
+      grid-area: video;
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border-radius: 0.45rem;
+      background: var(--player);
+      outline: 1px solid var(--line);
+    }
+
     details {
-      border-top: 1px solid #365364;
-      padding-top: 1rem;
-      color: #b6c9ca;
+      grid-area: walkthrough;
+      padding-top: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
     }
 
     summary {
       width: fit-content;
-      color: #f0f5f4;
+      color: var(--text);
       cursor: pointer;
-      font-weight: 650;
+      font-weight: 600;
     }
 
-    ol { max-width: 76ch; padding-left: 1.25rem; }
-    li + li { margin-top: 0.55rem; }
+    ol {
+      padding-left: 1.25rem;
+      margin-bottom: 0;
+    }
+
+    li + li { margin-top: 0.5rem; }
+
+    @media (max-width: 44rem) {
+      .chapter {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        grid-template-areas: "heading" "video" "resources" "walkthrough";
+      }
+    }
   </style>
 </head>
 <body>
   <main>
-    <p class="label">Independent work sample for Scispot</p>
-    <h1>Demo booking to onboarding</h1>
-    <p class="description" id="demo-description">A 92-second walkthrough of a synthetic booking in real n8n and HubSpot, including failure recovery, sales routing, and customer-success handoff.</p>
-    <video controls playsinline preload="metadata" width="1920" height="1080"
-           poster="media/scispot-demo-poster.jpg" aria-label="Scispot demo walkthrough"
-           aria-describedby="demo-description">
-      <source src="media/scispot-demo.mp4" type="video/mp4">
-      <p><a href="media/scispot-demo.mp4">Download the walkthrough</a> to play it.</p>
-    </video>
-    <nav aria-label="Demo resources">
-      <a href="https://github.com/GautamBytes/scispot-demo-operations">View the repository</a>
-      <a href="media/scispot-demo.mp4" download="Scispot_Demo_Operations.mp4">Download the MP4</a>
-    </nav>
-    <details>
-      <summary>Read the walkthrough</summary>
-      <ol>
-        <li>A fictional lab booking enters n8n. The booking form returns the HubSpot contact ID and deal ID.</li>
-        <li>A forced failure leaves one contact and no deal. Repeating the booking recovers the deal and preserves the original contact.</li>
-        <li>HubSpot routes CRO and diagnostics bookings to separate prep queues. An active segment lists bookings for manual review.</li>
-        <li>Closed won starts onboarding. A replay preserves the deal stage and the original prep and handoff task IDs.</li>
-        <li>HubSpot sends an overdue alert for unfinished prep. The dashboard tracks booking sources, overdue prep, and open handoffs.</li>
-      </ol>
-    </details>
+    <header>
+      <div class="heading-row">
+        <p class="label">Independent work samples for Scispot</p>
+        <a href="https://github.com/GautamBytes/scispot-demo-operations">View the repository</a>
+      </div>
+      <h1>Demo operations in n8n and HubSpot</h1>
+      <p class="intro">Three walkthroughs using synthetic records in a HubSpot Developer Test Account.</p>
+      <nav class="chapters" aria-label="Jump to a demo">
+        <a href="#booking">Booking to onboarding</a>
+        <a href="#crm-health">CRM health check</a>
+        <a href="#lead-attribution">Lead attribution</a>
+      </nav>
+    </header>
+
+    <section class="chapter" id="booking" aria-labelledby="booking-title">
+      <header>
+        <h2 id="booking-title">Booking to onboarding</h2>
+        <p>Follow a fictional booking through sales routing, failure recovery, and the customer-success handoff.</p>
+      </header>
+      <video controls playsinline preload="metadata" width="1920" height="1080"
+             poster="media/scispot-demo-poster.jpg" aria-label="Booking to onboarding video">
+        <source src="media/scispot-demo.mp4" type="video/mp4">
+        <a href="media/scispot-demo.mp4">Download the booking walkthrough</a> to play it.
+      </video>
+      <nav class="resources" aria-label="Booking demo resources">
+        <a href="media/scispot-demo.mp4" download="Scispot_Demo_Operations.mp4" aria-label="Download the booking demo MP4">Download MP4</a>
+        <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/evidence/live-hubspot-replay.json" aria-label="View booking test evidence">Test evidence</a>
+        <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/docs/hubspot.md">HubSpot setup</a>
+      </nav>
+      <details>
+        <summary>Read the booking walkthrough</summary>
+        <ol>
+          <li>A fictional lab booking enters n8n. The booking form returns the HubSpot contact and deal IDs.</li>
+          <li>A forced failure leaves one contact and no deal. Replaying the booking recovers the deal and preserves the contact.</li>
+          <li>HubSpot routes CRO and diagnostics bookings to separate prep queues. An active segment lists bookings for manual review.</li>
+          <li>Closed won starts onboarding. A replay preserves the deal stage and the original tasks.</li>
+          <li>HubSpot alerts the owner when prep is overdue. The dashboard tracks booking sources, overdue prep, and open handoffs.</li>
+        </ol>
+      </details>
+    </section>
+
+    <section class="chapter" id="crm-health" aria-labelledby="crm-health-title">
+      <header>
+        <h2 id="crm-health-title">CRM health check</h2>
+        <p>Audit a batch for stalled bookings and missing contact links. Repair a missing link when the contact match is clear.</p>
+      </header>
+      <video controls playsinline preload="none" width="1920" height="1080"
+             poster="media/crm-health-poster.jpg" aria-label="CRM health check video">
+        <source src="media/crm-health.mp4" type="video/mp4">
+        <a href="media/crm-health.mp4">Download the CRM health walkthrough</a> to play it.
+      </video>
+      <nav class="resources" aria-label="CRM health demo resources">
+        <a href="media/crm-health.mp4" download="Scispot_CRM_Health.mp4" aria-label="Download the CRM health check MP4">Download MP4</a>
+        <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/evidence/live-crm-health.json" aria-label="View CRM health test evidence">Test evidence</a>
+        <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/scripts/verify-health.mjs" aria-label="View the CRM health verification script">Verification script</a>
+      </nav>
+      <details>
+        <summary>Read the CRM health walkthrough</summary>
+        <ol>
+          <li>Run the audit to identify stalled bookings and deals with missing or conflicting contact links.</li>
+          <li>Run repair to attach the contact whose email matches the booking. A stalled or conflicting deal stays on the review list.</li>
+          <li>Run repair again and check for additional writes.</li>
+        </ol>
+      </details>
+    </section>
+
+    <section class="chapter" id="lead-attribution" aria-labelledby="lead-attribution-title">
+      <header>
+        <h2 id="lead-attribution-title">Lead attribution</h2>
+        <p>Keep the original source when a visitor arrives through an integration page and later books directly.</p>
+      </header>
+      <video controls playsinline preload="none" width="1920" height="1080"
+             poster="media/lead-attribution-poster.jpg" aria-label="Lead attribution video">
+        <source src="media/lead-attribution.mp4" type="video/mp4">
+        <a href="media/lead-attribution.mp4">Download the lead attribution walkthrough</a> to play it.
+      </video>
+      <nav class="resources" aria-label="Lead attribution demo resources">
+        <a href="media/lead-attribution.mp4" download="Scispot_Lead_Attribution.mp4" aria-label="Download the lead attribution MP4">Download MP4</a>
+        <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/evidence/live-lead-attribution.json" aria-label="View lead attribution test evidence">Test evidence</a>
+        <a href="https://github.com/GautamBytes/scispot-demo-operations/blob/main/scripts/verify-attribution.mjs" aria-label="View the lead attribution verification script">Verification script</a>
+      </nav>
+      <details>
+        <summary>Read the lead attribution walkthrough</summary>
+        <ol>
+          <li>Record a synthetic visit to an integration page. A later consultation booking has no campaign tag.</li>
+          <li>Check that HubSpot stores both the original source and the direct booking touch.</li>
+          <li>Move deals to Qualified and check that each deal counts once under its original source.</li>
+        </ol>
+      </details>
+    </section>
   </main>
 </body>
 </html>
