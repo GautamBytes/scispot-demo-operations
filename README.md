@@ -1,18 +1,18 @@
-# Demo operations in n8n and HubSpot
+# Three n8n and HubSpot demos for Scispot
 
-These independent work samples use synthetic records in a HubSpot Developer Test Account.
+I made up the bookings and ran them through real n8n and a HubSpot Developer Test Account.
 
 ## Watch the demos
 
-| Demo | What to look for | Verification |
+| Demo | What I tested | Proof |
 | --- | --- | --- |
-| [Booking to onboarding](https://gautambytes.github.io/scispot-demo-operations/#booking) | Recover a failed booking, route the deal, and hand it off after Closed won. | [Live HubSpot replay](evidence/live-hubspot-replay.json) and [prep deadline](evidence/live-prep-deadline.json) |
-| [CRM health check](https://gautambytes.github.io/scispot-demo-operations/#crm-health) | Audit stalled deals and repair an unambiguous missing contact link. Replay the repair and check for extra writes. | [Live test evidence](evidence/live-crm-health.json) and [`scripts/verify-health.mjs`](scripts/verify-health.mjs) |
-| [Lead attribution](https://gautambytes.github.io/scispot-demo-operations/#lead-attribution) | Preserve the original source through a later direct booking. Verify the Qualified count by source. | [Live test evidence](evidence/live-lead-attribution.json) and [`scripts/verify-attribution.mjs`](scripts/verify-attribution.mjs) |
+| [Booking to onboarding](https://gautambytes.github.io/scispot-demo-operations/#booking) | I stopped a run after the contact write. I retried the booking, then moved the deal to Closed won and checked both task IDs after another retry. | [Live HubSpot replay](evidence/live-hubspot-replay.json) and [prep deadline](evidence/live-prep-deadline.json) |
+| [CRM health check](https://gautambytes.github.io/scispot-demo-operations/#crm-health) | I checked four test deals, fixed one missing contact link, and got zero writes on the next run. | [Live test evidence](evidence/live-crm-health.json) and [`scripts/verify-health.mjs`](scripts/verify-health.mjs) |
+| [Lead attribution](https://gautambytes.github.io/scispot-demo-operations/#lead-attribution) | A lead visited the integrations page before booking directly. I kept both sources and counted each HubSpot deal once. | [Live test evidence](evidence/live-lead-attribution.json) and [`scripts/verify-attribution.mjs`](scripts/verify-attribution.mjs) |
 
 To run the CRM health and lead attribution workflows, use the [setup and verification guide](docs/extended-demos.md).
 
-The booking demo uses Scispot’s public consultation flow as a reference. A synthetic demo booking enters n8n, becomes a linked contact and deal in HubSpot, and gives Sales and Customer Success a task at the right stage. The routing and deadlines are proposed for this sample. [Scispot booking flow](https://www.scispot.com/demo-request) · [Walkthrough and rollout](https://www.scispot.com/demo-request-new)
+I used Scispot's public consultation flow as a starting point. I picked the routes and deadlines for the test so I could show what Sales and Customer Success would see in HubSpot. [Scispot booking flow](https://www.scispot.com/demo-request) · [Walkthrough and rollout](https://www.scispot.com/demo-request-new)
 
 ## Run the local rehearsal
 
