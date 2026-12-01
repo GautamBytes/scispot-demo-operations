@@ -5,319 +5,333 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="I tested booking recovery, CRM health, and lead attribution in n8n and a HubSpot test account.">
   <title>Three n8n and HubSpot demos for Scispot</title>
+  <link rel="preload" href="media/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    @font-face {
+      font-family: Manrope;
+      src: url("media/manrope-latin.woff2") format("woff2");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: light;
-      --page: #f9f9fb;
-      --white: #ffffff;
       --ink: #101828;
       --muted: #4c5467;
+      --quiet: #667085;
       --line: #eaecf0;
-      --accent: #6941c6;
-      --accent-wash: #f1edff;
-      --action: #000000;
-      --button-border: #d0d5dd;
-      background: var(--page);
+      --lavender: #f1edff;
+      --purple: #6941c6;
+      --white: #fff;
+      --black: #000;
+      background: var(--white);
       color: var(--ink);
-      font: 100%/1.55 system-ui, sans-serif;
+      font: 100%/1.55 Manrope, "Avenir Next", system-ui, sans-serif;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    body, h1, h2, p { margin: 0; }
+    body, h1, h2, p, figure { margin: 0; }
+    a { color: var(--purple); text-underline-offset: 0.23em; }
+    :focus-visible { outline: 2px solid var(--purple); outline-offset: 4px; }
+    [id] { scroll-margin-top: 1.25rem; }
 
-    a {
-      color: var(--demo, var(--accent));
-      text-underline-offset: 0.22em;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--demo, var(--accent));
-      outline-offset: 4px;
-    }
-
-    .page {
-      width: min(calc(100% - 2rem), 73rem);
+    .frame {
+      width: min(calc(100% - 3rem), 74rem);
       margin-inline: auto;
+      border-inline: 1px solid var(--line);
     }
 
-    .masthead {
-      border-bottom: 1px solid var(--line);
-      background: var(--white);
-    }
-
-    .masthead .page {
+    .masthead { border-bottom: 1px solid var(--line); }
+    .masthead .frame {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem 1rem;
-      min-height: 4.15rem;
-      padding-block: 0.55rem;
+      gap: 1.5rem;
+      min-height: 5rem;
+      padding: 0.6rem clamp(1rem, 2.2vw, 2rem);
     }
+    .name { color: var(--ink); font-size: 0.97rem; font-weight: 700; text-decoration: none; }
+    .site-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55rem 1.75rem; }
+    .site-nav a { color: var(--muted); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+    .site-nav a:hover { color: var(--purple); text-decoration: underline; }
 
-    .masthead p { color: var(--muted); font-size: 0.9rem; }
-    .masthead strong { color: var(--ink); }
-
-    .repo-link {
-      padding: 0.42rem 0.8rem;
-      border: 1px solid var(--button-border);
-      border-radius: 0.55rem;
-      color: var(--ink);
-      font-size: 0.86rem;
+    .action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.15rem;
+      width: fit-content;
+      padding: 0.3rem 0.3rem 0.3rem 0.92rem;
+      border: 1px solid var(--black);
+      border-radius: 0.72rem;
+      background: var(--black);
+      color: var(--white);
+      font-size: 0.85rem;
       font-weight: 650;
+      line-height: 1.3;
       text-decoration: none;
     }
-
-    .repo-link:hover { background: var(--accent-wash); }
-
-    .intro-layout {
+    .action:hover { background: #242936; }
+    .action-icon {
       display: grid;
-      grid-template-columns: minmax(0, 1.23fr) minmax(18rem, 1fr);
-      align-items: center;
-      gap: clamp(1.6rem, 5vw, 4.6rem);
-      padding-block: clamp(2rem, 5vw, 4.6rem) clamp(2rem, 4.4vw, 3.65rem);
-    }
-
-    h1, h2 {
-      font-family: "Avenir Next", system-ui, sans-serif;
-      font-weight: 700;
-      line-height: 1.04;
-      letter-spacing: -0.05em;
-    }
-
-    h1 { font-size: clamp(2.5rem, 4.9vw, 4.4rem); text-wrap: balance; }
-
-    h1 span {
-      display: block;
-      margin-top: 0.06em;
-      color: var(--accent);
-    }
-
-    .intro {
-      max-width: 48ch;
-      margin-top: 1.05rem;
-      color: var(--muted);
-      font-size: clamp(0.96rem, 1.5vw, 1.08rem);
-    }
-
-    .demo-index {
-      padding: 0.55rem;
-      border: 1px solid var(--line);
-      border-radius: 1.15rem;
+      flex: 0 0 2rem;
+      width: 2rem;
+      height: 2rem;
+      place-items: center;
+      border-radius: 0.5rem;
       background: var(--white);
-      box-shadow: 0 12px 30px rgb(16 24 40 / 0.055);
-    }
-
-    .index-heading {
-      padding: 0.5rem 0.46rem 0.55rem;
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    [data-demo="booking"] { --demo: #6941c6; --wash: #f1edff; --marker: #9073f7; }
-    [data-demo="health"] { --demo: #2d3958; --wash: #e0f9ff; --marker: #01d2fc; }
-    [data-demo="attribution"] { --demo: #c11574; --wash: #fef1f2; --marker: #c11574; }
-
-    .index-link {
-      display: grid;
-      grid-template-columns: 0.24rem minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 0.75rem;
-      min-height: 4.25rem;
-      padding: 0.68rem 0.7rem;
-      border-radius: 0.65rem;
       color: var(--ink);
-      text-decoration: none;
+      font-size: 1.05rem;
     }
 
-    .index-link::before {
-      align-self: stretch;
-      border-radius: 0.25rem;
-      background: var(--marker);
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      min-height: clamp(32rem, 44vw, 37rem);
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: clamp(2.2rem, 4.65vw, 4rem);
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 650;
+    }
+    .eyebrow::before {
+      width: 0.54rem;
+      height: 0.54rem;
+      border-radius: 50%;
+      background: var(--purple);
+      box-shadow: 0 0 0 0.22rem var(--lavender);
       content: "";
     }
-
-    .index-link + .index-link { margin-top: 0.19rem; }
-    .index-link:hover { background: var(--wash); }
-
-    .index-name, .index-result { display: block; }
-    .index-name { font-size: 0.93rem; font-weight: 740; }
-    .index-result { color: var(--muted); font-size: 0.8rem; }
-
-    time {
-      padding: 0.22rem 0.42rem;
-      border-radius: 0.37rem;
-      background: var(--wash);
-      color: var(--demo);
-      font-size: 0.77rem;
-      font-weight: 720;
-      font-variant-numeric: tabular-nums;
+    h1, h2 {
+      color: var(--ink);
+      text-wrap: balance;
+      letter-spacing: -0.059em;
+      font-weight: 600;
+      line-height: 1.07;
     }
+    h1 {
+      max-width: 14ch;
+      margin-top: 1.35rem;
+      font-size: clamp(2.95rem, 5.35vw, 4.55rem);
+    }
+    h1 span { display: block; color: var(--quiet); }
+    .intro {
+      max-width: 49ch;
+      margin-top: 1.45rem;
+      color: var(--muted);
+      font-size: clamp(0.99rem, 1.35vw, 1.1rem);
+    }
+    .hero-copy .action { margin-top: 1.6rem; }
+    .hero-art {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      border-left: 1px solid var(--line);
+      background: #141833;
+    }
+    .hero-art img {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 52% 62%;
+    }
+    .hero-result {
+      position: absolute;
+      inset: auto auto clamp(1rem, 3vw, 2.4rem) clamp(1rem, 3vw, 2.4rem);
+      max-width: calc(100% - 2rem);
+      padding: 0.9rem 1.1rem 1.05rem;
+      border: 1px solid rgb(255 255 255 / 0.29);
+      border-radius: 0.78rem;
+      background: rgb(16 24 40 / 0.82);
+      color: var(--white);
+      backdrop-filter: blur(14px);
+    }
+    .hero-result span { display: block; color: #e4e5f7; font-size: 0.74rem; font-weight: 650; }
+    .hero-result strong { display: block; margin-top: 0.18rem; font-size: 1.32rem; font-weight: 650; }
 
-    .demo-list {
+    .demo-index {
       display: grid;
-      gap: clamp(1rem, 3vw, 1.7rem);
-      padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+      grid-template-columns: repeat(3,minmax(0,1fr));
+      border-bottom: 1px solid var(--line);
+      background: #f9f9fb;
     }
+    .index-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      min-height: 4.7rem;
+      padding: 0.75rem clamp(0.8rem, 2.7vw, 2rem);
+      color: var(--ink);
+      font-size: 0.87rem;
+      font-weight: 680;
+      text-decoration: none;
+    }
+    .index-link + .index-link { border-left: 1px solid var(--line); }
+    .index-link:hover { background: var(--lavender); }
+    time { color: var(--quiet); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+
+    [data-demo="booking"] { --accent: #6941c6; --wash: #f1edff; --section: #fff; }
+    [data-demo="health"] { --accent: #2d3958; --wash: #e0f9ff; --section: #f8faff; }
+    [data-demo="attribution"] { --accent: #c11574; --wash: #fef1f2; --section: #fff; }
 
     .chapter {
       display: grid;
-      grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 1fr);
-      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0,1.36fr) minmax(15rem,1fr);
       grid-template-areas: "player heading" "player notes";
-      align-items: start;
-      gap: 0.85rem clamp(1rem, 2.6vw, 2rem);
-      padding: clamp(0.85rem, 2.1vw, 1.4rem);
-      border: 1px solid var(--line);
-      border-radius: clamp(1rem, 2vw, 1.45rem);
-      background: var(--white);
-      box-shadow: 0 10px 28px rgb(16 24 40 / 0.04);
-      scroll-margin-block-start: 1.2rem;
+      grid-template-rows: auto 1fr;
+      gap: 1.15rem clamp(1.45rem, 4.6vw, 4.1rem);
+      padding: clamp(2rem, 5.35vw, 4.5rem) clamp(1rem, 3.4vw, 2.7rem);
+      border-bottom: 1px solid var(--line);
+      background: var(--section);
     }
-
-    .chapter:target { outline: 2px solid var(--demo); outline-offset: 3px; }
-    .chapter header { grid-area: heading; padding-top: 0.35rem; }
-    h2 { font-size: clamp(1.6rem, 2.85vw, 2.45rem); }
-
+    .chapter[data-demo="health"] {
+      grid-template-columns: minmax(15rem,1fr) minmax(0,1.36fr);
+      grid-template-areas: "heading player" "notes player";
+    }
+    .chapter header { grid-area: heading; }
+    .chapter h2 { font-size: clamp(2rem, 3.65vw, 3.35rem); }
     .chapter header p {
-      margin-top: 0.72rem;
+      max-width: 45ch;
+      margin-top: 0.85rem;
       color: var(--muted);
-      font-size: 0.93rem;
+      font-size: 0.98rem;
     }
-
     .player {
       grid-area: player;
+      align-self: center;
       min-width: 0;
-      padding: 0.3rem;
+      padding: 0.38rem;
       overflow: hidden;
       border: 1px solid var(--line);
-      border-radius: 0.95rem;
+      border-radius: 1rem;
       background: var(--wash);
     }
-
     video {
       display: block;
       width: 100%;
       height: auto;
       aspect-ratio: 16 / 9;
-      border-radius: 0.65rem;
-      background: var(--wash);
+      border-radius: 0.68rem;
+      background: #f9f9fb;
     }
-
     video:focus-visible { outline-offset: -3px; }
     .chapter-notes { grid-area: notes; min-width: 0; }
-
     .result {
-      padding: 0.57rem 0.72rem;
-      border-radius: 0.48rem;
+      padding: 0.62rem 0.77rem;
+      border-left: 2px solid var(--accent);
+      border-radius: 0 0.3rem 0.3rem 0;
       background: var(--wash);
-      color: var(--demo);
-      font-size: 0.83rem;
-      font-weight: 660;
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 650;
     }
-
     .resources {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.45rem 0.75rem;
-      margin-block: 0.75rem;
+      gap: 0.55rem 0.9rem;
+      margin-block: 0.92rem;
     }
-
-    .resources a {
-      display: inline-block;
-      padding-block: 0.38rem;
-      font-size: 0.8rem;
-      font-weight: 650;
-    }
-
+    .resources a { color: var(--accent); font-size: 0.81rem; font-weight: 650; }
     .resources .primary {
-      padding-inline: 0.65rem;
-      border-radius: 0.42rem;
-      background: var(--action);
+      padding: 0.39rem 0.69rem;
+      border-radius: 0.45rem;
+      background: var(--black);
       color: var(--white);
       text-decoration: none;
     }
+    .resources .primary:hover { background: #242936; }
+    details { padding-top: 0.68rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.86rem; }
+    summary { color: var(--ink); cursor: pointer; font-weight: 650; }
+    summary:hover { color: var(--accent); }
+    ol { margin: 0.72rem 0 0; padding-left: 1.25rem; }
+    li + li { margin-top: 0.53rem; }
 
-    .resources .primary:hover { box-shadow: inset 0 0 0 1px currentColor; }
-
-    details {
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-
-    summary {
-      padding-block: 0.68rem 0.25rem;
-      color: var(--ink);
-      cursor: pointer;
-      font-weight: 670;
-    }
-
-    summary:hover { color: var(--demo); }
-    summary::marker { color: var(--demo); }
-    ol { margin-block: 0.45rem 0; padding-left: 1.25rem; }
-    li + li { margin-top: 0.42rem; }
-
-    @media (max-width: 48rem) {
-      .intro-layout, .chapter { grid-template-columns: minmax(0, 1fr); }
-
-      .chapter {
-        grid-template-rows: auto;
+    @media (max-width: 51rem) {
+      .frame { width: min(calc(100% - 1.75rem), 74rem); }
+      .masthead .frame { gap: 0.55rem 1rem; min-height: 4rem; }
+      .site-nav { display: none; }
+      .hero { grid-template-columns: minmax(0,1fr); min-height: 0; }
+      .hero-copy { padding: 2.2rem 1.35rem 2.4rem; }
+      .hero-art { min-height: clamp(17rem, 79vw, 28rem); border-left: 0; border-top: 1px solid var(--line); }
+      .hero-art img { object-position: 50% 64%; }
+      .chapter, .chapter[data-demo="health"] {
+        grid-template-columns: minmax(0,1fr);
         grid-template-areas: "heading" "player" "notes";
+        grid-template-rows: auto;
+        gap: 1rem;
       }
-
-      .chapter header { padding-top: 0; }
     }
 
-    @media (max-width: 26rem) {
-      .page { width: calc(100% - 1.4rem); }
-      .index-link { gap: 0.6rem; padding-inline: 0.45rem; }
+    @media (max-width: 34rem) {
+      .frame { width: 100%; border-inline: 0; }
+      .masthead .frame { padding-inline: 0.92rem; }
+      .hero-copy { padding-inline: 1.12rem; }
+      h1 { font-size: clamp(2.65rem, 11.1vw, 3.25rem); }
+      .demo-index { grid-template-columns: minmax(0,1fr); }
+      .index-link { min-height: 3.15rem; }
+      .index-link + .index-link { border-left: 0; border-top: 1px solid var(--line); }
+      .chapter { padding-inline: 1.13rem; }
     }
   </style>
 </head>
 <body>
-  <header class="masthead">
-    <div class="page">
-      <p>Work samples for <strong>Scispot</strong></p>
-      <a class="repo-link" href="https://github.com/GautamBytes/scispot-demo-operations">View the repository <span aria-hidden="true">↗</span></a>
+  <header class="masthead" id="top">
+    <div class="frame">
+      <a class="name" href="#top">Gautam Manchandani</a>
+      <nav class="site-nav" aria-label="Demos">
+        <a href="#booking">Booking</a>
+        <a href="#crm-health">CRM health</a>
+        <a href="#lead-attribution">Attribution</a>
+      </nav>
+      <a class="action" href="https://github.com/GautamBytes/scispot-demo-operations">
+        View the repo <span class="action-icon" aria-hidden="true">↗</span>
+      </a>
     </div>
   </header>
 
-  <main class="page">
-    <div class="intro-layout">
-      <header>
-        <h1>Three things I built <span>in n8n and HubSpot</span></h1>
-        <p class="intro">I made up the bookings and ran them through n8n and a HubSpot Developer Test Account. The clips show what I tested and what ended up in HubSpot.</p>
-      </header>
-      <nav class="demo-index" aria-labelledby="demo-index-heading">
-        <p class="index-heading" id="demo-index-heading">Jump to a demo</p>
-        <a class="index-link" data-demo="booking" href="#booking">
-          <span>
-            <span class="index-name">Booking to onboarding</span>
-            <span class="index-result">One deal after two retries</span>
-          </span>
-          <time datetime="PT1M32S">1:32</time>
-        </a>
-        <a class="index-link" data-demo="health" href="#crm-health">
-          <span>
-            <span class="index-name">CRM health check</span>
-            <span class="index-result">One repair, zero writes on rerun</span>
-          </span>
-          <time datetime="PT33S">0:33</time>
-        </a>
-        <a class="index-link" data-demo="attribution" href="#lead-attribution">
-          <span>
-            <span class="index-name">Lead attribution</span>
-            <span class="index-result">Three deals, one reached Qualified</span>
-          </span>
-          <time datetime="PT30S">0:30</time>
-        </a>
+  <main>
+    <div class="frame">
+      <section class="hero" aria-labelledby="page-title">
+        <header class="hero-copy">
+          <p class="eyebrow">Work samples for Scispot</p>
+          <h1 id="page-title">Three things I built <span>in n8n and HubSpot</span></h1>
+          <p class="intro">I made up the bookings and ran them through n8n and a HubSpot Developer Test Account. The clips show what I tested and what ended up in HubSpot.</p>
+          <a class="action" href="#demos">Watch the demos <span class="action-icon" aria-hidden="true">↓</span></a>
+        </header>
+        <figure class="hero-art">
+          <img src="media/lab-automation-hero.jpg" width="1080" height="1350" alt="" fetchpriority="high" decoding="async">
+          <figcaption class="hero-result">
+            <span>Booking replay</span>
+            <strong>One deal after two retries</strong>
+          </figcaption>
+        </figure>
+      </section>
+
+      <nav class="demo-index" id="demos" aria-label="Jump to a demo">
+        <a class="index-link" href="#booking"><span>Booking to onboarding</span><time datetime="PT1M32S">1:32</time></a>
+        <a class="index-link" href="#crm-health"><span>CRM health check</span><time datetime="PT33S">0:33</time></a>
+        <a class="index-link" href="#lead-attribution"><span>Lead attribution</span><time datetime="PT30S">0:30</time></a>
       </nav>
     </div>
 
-    <div class="demo-list">
+    <div class="frame demo-list">
       <section class="chapter" data-demo="booking" id="booking" aria-labelledby="booking-title">
         <header>
           <h2 id="booking-title">Booking to onboarding</h2>
